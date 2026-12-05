@@ -83,7 +83,7 @@ const Login = () => {
       <div className="container mx-auto px-4 py-12 flex flex-col items-center">
         {/* Main Content */}
         <div className="w-full max-w-5xl">
-          <div className="bg-white border border-gray-200 shadow-lg rounded-3xl overflow-hidden shadow-lg">
+          <div className="bg-white border border-gray-200 shadow-lg rounded-3xl overflow-hidden ">
             <div className="flex flex-col md:flex-row">
               {/* Image Section */}
               <div className="md:w-1/2 relative">
