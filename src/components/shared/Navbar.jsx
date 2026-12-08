@@ -11,7 +11,6 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
-import logo from "../../assets/studyHive.png";
 import useRole from "../../hook/useRole";
 import { AuthContext } from "../../provider/AuthProvider";
 
@@ -56,33 +55,46 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 bg-cream/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-6">
-        {/* Left: Brand */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+        {/* Left: Brand with Custom StudyHive Logo & Non-Blue Two-Tone Wordmark */}
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5 shrink-0 transition-transform duration-200 hover:scale-[1.02]"
+        >
           <img
-            src={logo?.src || "/studyHive.png"}
-            alt="StudyHive"
-            className="w-9 h-9 rounded-xl object-contain"
+            src="/studyHive-logo.svg"
+            alt="StudyHive Logo"
+            className="w-10 h-10 object-contain drop-shadow-[0_4px_10px_rgba(247,152,6,0.22)] transition-transform duration-300 group-hover:-rotate-3"
           />
-          <span className="font-display text-xl font-extrabold tracking-tight text-royal-700">
-            StudyHive
+          <span className="font-display text-[23px] font-extrabold tracking-tight leading-none">
+            <span className="text-[#0C173B]">Study</span>
+            <span className="text-honey-500">Hive</span>
           </span>
         </Link>
 
-        {/* Center: Clean Nav Links */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+        {/* Center: Larger Animated Nav Links */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-2">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
+                className={`group relative px-4 py-2 rounded-full text-[15.5px] lg:text-[16px] font-semibold transition-all duration-300 ease-out hover:-translate-y-0.5 ${
                   isActive
-                    ? "text-royal-600 font-semibold"
-                    : "text-ink-secondary hover:text-ink"
+                    ? "text-[#0C173B] bg-[#FDF0DC]/90"
+                    : "text-[#3A4664] hover:text-[#0C173B] hover:bg-[#FDF0DC]/55"
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {/* Smooth Animated Bottom Pill Indicator */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-1/2 -translate-x-1/2 bottom-1 h-[3px] rounded-full bg-honey-500 transition-all duration-300 ease-out ${
+                    isActive
+                      ? "w-6 opacity-100"
+                      : "w-0 opacity-0 group-hover:w-5 group-hover:opacity-100"
+                  }`}
+                />
               </Link>
             );
           })}

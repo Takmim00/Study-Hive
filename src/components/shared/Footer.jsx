@@ -3,7 +3,6 @@
 import { ArrowUp, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa6";
-import logo from "../../assets/studyHive.png";
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -16,16 +15,15 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-5 md:pr-8 md:border-r md:border-white/10">
-            <Link href="/" className="inline-flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center p-1.5">
-                <img
-                  src={logo?.src || "/studyHive.png"}
-                  alt="StudyHive"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <span className="font-display text-2xl font-extrabold tracking-tight text-white">
-                StudyHive
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <img
+                src="/studyHive-logo.svg"
+                alt="StudyHive Logo"
+                className="w-11 h-11 object-contain transition-transform duration-300 group-hover:-rotate-3"
+              />
+              <span className="font-display text-2xl font-extrabold tracking-tight leading-none">
+                <span className="text-white">Study</span>
+                <span className="text-[#FFC93C]">Hive</span>
               </span>
             </Link>
 

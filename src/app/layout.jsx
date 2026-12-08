@@ -34,7 +34,7 @@ export const metadata = {
   description:
     "Connect with verified tutors, join live study sessions, and master your coursework with StudyHive.",
   icons: {
-    icon: "/studyHive.png",
+    icon: "/studyHive-logo.svg",
   },
 };
 

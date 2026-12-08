@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="hiveGold" x1="8" y1="10" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC63A"/>
+      <stop offset="55%" stop-color="#F79806"/>
+      <stop offset="100%" stop-color="#E27D00"/>
+    </linearGradient>
+    <linearGradient id="capBlue" x1="26" y1="4" x2="58" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#558FFA"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft Rounded Honeycomb Hexagon ("Hive") -->
+  <path
+    d="M27.5 11.4C30.28 9.8 33.72 9.8 36.5 11.4L51.3 19.95C54.08 21.55 55.8 24.52 55.8 27.74V44.84C55.8 48.06 54.08 51.03 51.3 52.63L36.5 61.18C33.72 62.78 30.28 62.78 27.5 61.18L12.7 52.63C9.92 51.03 8.2 48.06 8.2 44.84V27.74C8.2 24.52 9.92 21.55 12.7 19.95L27.5 11.4Z"
+    fill="url(#hiveGold)"
+  />
+
+  <!-- Subtle Inner Hexagon Highlight Ring -->
+  <path
+    d="M28.6 14.3C30.7 13.1 33.3 13.1 35.4 14.3L48.4 21.8C50.5 23 51.8 25.25 51.8 27.68V42.68C51.8 45.11 50.5 47.36 48.4 48.56L35.4 56.06C33.3 57.26 30.7 57.26 28.6 56.06L15.6 48.56C13.5 47.36 12.2 45.11 12.2 42.68V27.68C12.2 25.25 13.5 23 15.6 21.8L28.6 14.3Z"
+    stroke="#FFF7E6"
+    stroke-opacity="0.35"
+    stroke-width="1.5"
+  />
+
+  <!-- Crisp Open Book Inside the Hive ("Study") -->
+  <path
+    d="M18.5 29.5C23.5 28.2 28.8 29.8 32 33.2V48.5C28.6 45.5 23.5 44.3 18.5 45.4V29.5Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M45.5 29.5C40.5 28.2 35.2 29.8 32 33.2V48.5C35.4 45.5 40.5 44.3 45.5 45.4V29.5Z"
+    fill="#FFF5E0"
+  />
+  <path d="M32 33.2V48.5" stroke="#E5A235" stroke-opacity="0.45" stroke-width="1.4"/>
+  <!-- Subtle Book Page Lines -->
+  <path d="M21.8 34.8H28.2M21.8 38.8H27.4" stroke="#CBD5E1" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M35.8 34.8H42.2M36.6 38.8H42.2" stroke="#F4B44B" stroke-width="1.7" stroke-linecap="round"/>
+
+  <!-- Playful Tilted Graduation Cap Perched on Top-Right -->
+  <g transform="rotate(14 42 14)">
+    <path d="M31 15.5C35 13.5 47 13.5 51 15.5V19.8C47 21.8 35 21.8 31 19.8V15.5Z" fill="#1D4ED8"/>
+    <path d="M41 5.5L58.5 12.2L41 18.8L23.5 12.2L41 5.5Z" fill="url(#capBlue)"/>
+    <!-- Golden Tassel -->
+    <path d="M54.5 13.8V21.5" stroke="#FFD046" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="54.5" cy="22.8" r="2.1" fill="#F79806"/>
+  </g>
+</svg>
