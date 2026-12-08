@@ -5,24 +5,23 @@ import axios from "axios";
 import {
   AlertTriangle,
   BookOpen,
-  CalendarCheck,
   CheckCircle2,
+  DollarSign,
   FolderOpen,
   LayoutDashboard,
   MessageSquareWarning,
+  PlusCircle,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -30,74 +29,118 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import UserAvatar from "../../components/shared/UserAvatar";
 import useAuth from "../../hook/useAuth";
-import useAxiosSecure from "../../hook/useAxiosSecure";
 
-const COLORS = ["#3B7BF8", "#F79806", "#0C173B"];
-
-const monthlyData = [
-  { name: "Jan", sessions: 12, materials: 8 },
-  { name: "Feb", sessions: 19, materials: 10 },
-  { name: "Mar", sessions: 15, materials: 12 },
-  { name: "Apr", sessions: 21, materials: 15 },
-  { name: "May", sessions: 25, materials: 18 },
-  { name: "Jun", sessions: 30, materials: 20 },
-];
+const COLORS = ["#10B981", "#F79806", "#EF4444"];
 
 const TutorDashboard = () => {
-  const [sessionsWithRejects, setSessionsWithRejects] = useState([]);
+  const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedRejection, setSelectedRejection] = useState(null);
-  const { user } = useAuth();
-  const axiosSecure = useAxiosSecure();
 
-  const { data: stats = {}, isLoading: statsLoading } = useQuery({
-    queryKey: ["admin-stats"],
+  // 1. Fetch ONLY this tutor's sessions
+  const { data: mySessions = [], isLoading: sessionsLoading } = useQuery({
+    queryKey: ["tutorMySessions", user?.email],
+    enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const res = await axiosSecure.get("/admin-stats");
-      return res.data || {};
+      const { data } = await axios.get(
+        `/api/veiwSession/${encodeURIComponent(user.email)}`
+      );
+      return Array.isArray(data) ? data : [];
     },
   });
 
-  const { data: reject = [], isLoading: rejectLoading } = useQuery({
-    queryKey: ["reject"],
+  // 2. Fetch ONLY bookings for this tutor's sessions
+  const { data: myBookings = [], isLoading: bookingsLoading } = useQuery({
+    queryKey: ["tutorMyBookings", user?.email],
+    enabled: !loading && !!user?.email,
+    queryFn: async () => {
+      const { data } = await axios.get(
+        `/api/tutor-bookings/${encodeURIComponent(user.email)}`
+      );
+      return Array.isArray(data) ? data : [];
+    },
+  });
+
+  // 3. Fetch ONLY materials uploaded by this tutor
+  const { data: myMaterials = [], isLoading: materialsLoading } = useQuery({
+    queryKey: ["tutorMyMaterials", user?.email],
+    enabled: !loading && !!user?.email,
+    queryFn: async () => {
+      const { data } = await axios.get(
+        `/api/veiwMetarial?email=${encodeURIComponent(user.email)}`
+      );
+      return Array.isArray(data) ? data : [];
+    },
+  });
+
+  // 4. Fetch rejections and strictly filter to THIS tutor's email
+  const { data: allRejects = [], isLoading: rejectsLoading } = useQuery({
+    queryKey: ["tutorMyRejects", user?.email],
+    enabled: !loading && !!user?.email,
     queryFn: async () => {
       const { data } = await axios.get("/api/rejects");
       return Array.isArray(data) ? data : [];
     },
   });
 
-  const { data: tutors = [], isLoading: tutorsLoading } = useQuery({
-    queryKey: ["tutors"],
-    queryFn: async () => {
-      const { data } = await axios.get("/api/tutors");
-      return Array.isArray(data) ? data : [];
-    },
-  });
-
-  useEffect(() => {
-    if (reject.length > 0 && tutors.length > 0) {
-      const merged = reject.map((rejection) => ({
-        ...rejection,
-        tutor: tutors.find((t) => t._id === rejection.sessionId) || null,
+  const myRejects = useMemo(() => {
+    const mySessionIds = new Set(mySessions.map((s) => s._id));
+    return allRejects
+      .filter(
+        (r) => r.tutorEmail === user?.email || mySessionIds.has(r.sessionId)
+      )
+      .map((r) => ({
+        ...r,
+        session: mySessions.find((s) => s._id === r.sessionId) || null,
       }));
-      setSessionsWithRejects(merged);
-    }
-  }, [reject, tutors]);
+  }, [allRejects, mySessions, user?.email]);
 
-  const statsArray = [
-    { category: "Users", label: "Total Users", quantity: stats.user || 0, icon: Users },
-    { category: "Booked", label: "Booked Sessions", quantity: stats.booked || 0, icon: CalendarCheck },
-    { category: "Materials", label: "Study Materials", quantity: stats.metarials || 0, icon: FolderOpen },
-  ];
+  const totalEarnings = useMemo(
+    () =>
+      myBookings.reduce(
+        (sum, b) => sum + (Number.parseFloat(b.registrationFee) || 0),
+        0
+      ),
+    [myBookings]
+  );
 
-  const sessionStatusData = [
-    { name: "Approved", value: tutors.filter((t) => t.status === "Approved").length || 1 },
-    { name: "Pending", value: tutors.filter((t) => t.status === "Pending").length || 1 },
-    { name: "Rejected", value: sessionsWithRejects.length || 0 },
-  ];
+  const sessionStatusData = useMemo(
+    () => [
+      {
+        name: "Approved",
+        value: mySessions.filter((s) => s.status === "Approved").length,
+      },
+      {
+        name: "Pending",
+        value: mySessions.filter((s) => s.status === "Pending").length,
+      },
+      {
+        name: "Rejected",
+        value: mySessions.filter((s) => s.status === "Rejected").length,
+      },
+    ],
+    [mySessions]
+  );
 
-  if (statsLoading || rejectLoading || tutorsLoading) {
+  const perSessionEnrollData = useMemo(() => {
+    return mySessions.slice(0, 6).map((s) => ({
+      name:
+        s.sessionTitle?.length > 14
+          ? `${s.sessionTitle.slice(0, 14)}…`
+          : s.sessionTitle || "Session",
+      students: myBookings.filter((b) => b.sessionId === s._id).length,
+    }));
+  }, [mySessions, myBookings]);
+
+  if (
+    loading ||
+    sessionsLoading ||
+    bookingsLoading ||
+    materialsLoading ||
+    rejectsLoading
+  ) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="w-10 h-10 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
@@ -105,15 +148,46 @@ const TutorDashboard = () => {
     );
   }
 
+  const statCards = [
+    {
+      label: "My Sessions",
+      value: mySessions.length,
+      sub: `${sessionStatusData[0].value} approved`,
+      icon: BookOpen,
+      color: "#3B7BF8",
+    },
+    {
+      label: "Enrolled Students",
+      value: myBookings.length,
+      sub: "Across your classes",
+      icon: Users,
+      color: "#F79806",
+    },
+    {
+      label: "Est. Earnings",
+      value: `$${totalEarnings.toFixed(0)}`,
+      sub: "From paid bookings",
+      icon: DollarSign,
+      color: "#10B981",
+    },
+    {
+      label: "My Materials",
+      value: myMaterials.length,
+      sub: "Shared resources",
+      icon: FolderOpen,
+      color: "#0C173B",
+    },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-10">
       {/* Welcome Banner */}
       <div className="relative rounded-[28px] bg-gradient-to-r from-[#0842B4] via-[#063192] to-[#042370] text-white p-7 sm:p-9 overflow-hidden shadow-card">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#FFE082] text-xs font-bold mb-3">
               <Sparkles className="w-3.5 h-3.5" />
-              Active Tutor Workspace
+              Personal Tutor Studio
             </span>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
               Welcome back,{" "}
@@ -122,15 +196,19 @@ const TutorDashboard = () => {
               </span>
             </h1>
             <p className="text-sm sm:text-base text-[#DCE9FF] mt-2 max-w-xl">
-              Manage your live study sessions, upload helpful resources, and
-              review admin feedback in one calm dashboard.
+              Track your own classes, enrolled students, earnings, study
+              materials, and admin review feedback all in one place.
             </p>
           </div>
-          <img
-            src="/images/owl-mascot.png"
-            alt="StudyHive Owl"
-            className="hidden sm:block w-24 h-auto object-contain animate-float-slow shrink-0"
-          />
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href="/dashboard/createStudy"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-honey-500 hover:bg-honey-600 text-[#0C173B] font-extrabold text-sm shadow-lg transition-transform hover:-translate-y-0.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Create Session
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -138,8 +216,16 @@ const TutorDashboard = () => {
       <div className="flex flex-wrap gap-2">
         {[
           { id: "overview", label: "Overview", icon: LayoutDashboard },
-          { id: "sessions", label: "Sessions", icon: BookOpen },
-          { id: "feedback", label: `Feedback (${sessionsWithRejects.length})`, icon: MessageSquareWarning },
+          {
+            id: "students",
+            label: `Enrolled Students (${myBookings.length})`,
+            icon: Users,
+          },
+          {
+            id: "feedback",
+            label: `Admin Feedback (${myRejects.length})`,
+            icon: MessageSquareWarning,
+          },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -161,15 +247,14 @@ const TutorDashboard = () => {
         })}
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {statsArray.map((stat, idx) => {
+      {/* Personal Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        {statCards.map((stat) => {
           const Icon = stat.icon;
-          const color = COLORS[idx % COLORS.length];
           return (
             <div
-              key={stat.category}
-              className="rounded-[24px] bg-white border border-[#EAE2D8] p-6 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300"
+              key={stat.label}
+              className="rounded-[24px] bg-white border border-[#EAE2D8] p-6 shadow-soft hover:shadow-card hover:-translate-y-0.5 transition-all"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -177,77 +262,111 @@ const TutorDashboard = () => {
                     {stat.label}
                   </p>
                   <p className="font-display text-3xl font-extrabold text-[#0C173B] mt-1.5">
-                    {stat.quantity}
+                    {stat.value}
                   </p>
+                  <p className="text-xs text-[#6B7A99] mt-1">{stat.sub}</p>
                 </div>
                 <div
-                  className="w-13 h-13 rounded-2xl flex items-center justify-center"
-                  style={{ backgroundColor: `${color}18`, color }}
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: `${stat.color}18`,
+                    color: stat.color,
+                  }}
                 >
                   <Icon className="w-6 h-6" />
                 </div>
-              </div>
-              <div className="mt-4 h-1.5 w-full rounded-full bg-cream overflow-hidden">
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${62 + idx * 10}%`, backgroundColor: color }}
-                />
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Tab Content */}
+      {/* Tab 1: Overview Charts */}
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sm:p-7">
             <h3 className="font-display text-lg font-extrabold text-[#0C173B] mb-5">
-              Monthly Teaching Activity
+              Enrollments by Your Sessions
             </h3>
-            <div className="w-full h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyData}>
-                  <defs>
-                    <linearGradient id="tutorSessions" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B7BF8" stopOpacity={0.5} />
-                      <stop offset="95%" stopColor="#3B7BF8" stopOpacity={0.05} />
-                    </linearGradient>
-                    <linearGradient id="tutorMaterials" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F79806" stopOpacity={0.5} />
-                      <stop offset="95%" stopColor="#F79806" stopOpacity={0.05} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#EAE2D8" vertical={false} />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#6B7A99", fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: "#6B7A99", fontSize: 12 }} />
-                  <Tooltip />
-                  <Legend />
-                  <Area type="monotone" dataKey="sessions" stroke="#3B7BF8" strokeWidth={2.5} fill="url(#tutorSessions)" />
-                  <Area type="monotone" dataKey="materials" stroke="#F79806" strokeWidth={2.5} fill="url(#tutorMaterials)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            {perSessionEnrollData.length > 0 ? (
+              <div className="w-full h-[270px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={perSessionEnrollData} barSize={42}>
+                    <CartesianGrid
+                      strokeDasharray="4 4"
+                      stroke="#EAE2D8"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#6B7A99", fontSize: 12 }}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: "#6B7A99", fontSize: 12 }}
+                    />
+                    <Tooltip />
+                    <Bar
+                      dataKey="students"
+                      fill="#3B7BF8"
+                      radius={[10, 10, 4, 4]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="py-12 text-center">
+                <p className="text-sm text-[#5E6D8C]">
+                  Create your first study session to see student enrollment
+                  analytics here.
+                </p>
+                <Link
+                  href="/dashboard/createStudy"
+                  className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-royal-600 text-white text-xs font-bold"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  Create Study Session
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sm:p-7">
             <h3 className="font-display text-lg font-extrabold text-[#0C173B] mb-4">
-              Session Status
+              My Session Status
             </h3>
-            <div className="w-full h-[240px]">
+            <div className="w-full h-[210px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={sessionStatusData}
+                    data={
+                      mySessions.length > 0
+                        ? sessionStatusData
+                        : [{ name: "No sessions", value: 1 }]
+                    }
                     cx="50%"
                     cy="50%"
-                    innerRadius={52}
-                    outerRadius={82}
+                    innerRadius={48}
+                    outerRadius={76}
                     paddingAngle={4}
                     dataKey="value"
                   >
-                    {sessionStatusData.map((entry, idx) => (
-                      <Cell key={entry.name} fill={COLORS[idx % COLORS.length]} />
+                    {(mySessions.length > 0
+                      ? sessionStatusData
+                      : [{ name: "No sessions", value: 1 }]
+                    ).map((entry, idx) => (
+                      <Cell
+                        key={entry.name}
+                        fill={
+                          mySessions.length > 0
+                            ? COLORS[idx % COLORS.length]
+                            : "#E6DFD5"
+                        }
+                      />
                     ))}
                   </Pie>
                   <Tooltip />
@@ -261,8 +380,12 @@ const TutorDashboard = () => {
                     className="inline-block w-2.5 h-2.5 rounded-full mb-1"
                     style={{ backgroundColor: COLORS[idx % COLORS.length] }}
                   />
-                  <p className="text-[11px] font-semibold text-[#6B7A99]">{s.name}</p>
-                  <p className="font-display text-sm font-extrabold text-[#0C173B]">{s.value}</p>
+                  <p className="text-[11px] font-semibold text-[#6B7A99]">
+                    {s.name}
+                  </p>
+                  <p className="font-display text-sm font-extrabold text-[#0C173B]">
+                    {s.value}
+                  </p>
                 </div>
               ))}
             </div>
@@ -270,37 +393,100 @@ const TutorDashboard = () => {
         </div>
       )}
 
-      {activeTab === "sessions" && (
-        <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sm:p-7 space-y-6">
-          <h3 className="font-display text-lg font-extrabold text-[#0C173B]">
-            Session Statistics &amp; Recent Classes
-          </h3>
-          <div className="w-full h-[280px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statsArray} barSize={50}>
-                <CartesianGrid strokeDasharray="4 4" stroke="#EAE2D8" vertical={false} />
-                <XAxis dataKey="category" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Bar dataKey="quantity" radius={[12, 12, 4, 4]}>
-                  {statsArray.map((entry, idx) => (
-                    <Cell key={entry.category} fill={COLORS[idx % COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+      {/* Tab 2: Enrolled Students Roster */}
+      {activeTab === "students" && (
+        <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft overflow-hidden">
+          <div className="p-6 border-b border-[#EFE9DF] flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-lg font-extrabold text-[#0C173B]">
+                Students Enrolled in Your Sessions
+              </h3>
+              <p className="text-xs text-[#6B7A99] mt-0.5">
+                Every student who booked one of your study sessions appears
+                here.
+              </p>
+            </div>
           </div>
+          {myBookings.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#EFE9DF]">
+                <thead className="bg-cream/80">
+                  <tr>
+                    <th className="px-6 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-[#7D89A3]">
+                      Student
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-[#7D89A3]">
+                      Session
+                    </th>
+                    <th className="px-6 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-[#7D89A3]">
+                      Booked On
+                    </th>
+                    <th className="px-6 py-3.5 text-right text-[11px] font-extrabold uppercase tracking-wider text-[#7D89A3]">
+                      Fee
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2ECE3] bg-white">
+                  {myBookings.map((b) => (
+                    <tr key={b._id} className="hover:bg-cream/40">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-3">
+                          <UserAvatar
+                            name={b.name}
+                            email={b.email}
+                            sizeClass="w-9 h-9"
+                            textClass="text-xs"
+                          />
+                          <div>
+                            <p className="font-display text-sm font-bold text-[#0C173B]">
+                              {b.name || "Student"}
+                            </p>
+                            <p className="text-xs text-[#6B7A99]">{b.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm font-bold text-[#0C173B]">
+                        {b.sessionTitle}
+                      </td>
+                      <td className="px-6 py-4 text-xs text-[#6B7A99]">
+                        {b.bookedAt
+                          ? new Date(b.bookedAt).toLocaleDateString()
+                          : "Recent"}
+                      </td>
+                      <td className="px-6 py-4 text-right font-display text-sm font-extrabold text-royal-600">
+                        {Number(b.registrationFee) > 0
+                          ? `$${b.registrationFee}`
+                          : "Free"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-14 px-6 text-center">
+              <Users className="w-10 h-10 text-[#9AA6BF] mx-auto mb-3" />
+              <h4 className="font-display text-lg font-extrabold text-[#0C173B]">
+                No students enrolled yet
+              </h4>
+              <p className="text-sm text-[#5E6D8C] mt-1">
+                Once students book your approved sessions, their details will
+                show up right here.
+              </p>
+            </div>
+          )}
         </div>
       )}
 
+      {/* Tab 3: Personal Admin Feedback */}
       {activeTab === "feedback" && (
         <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sm:p-7">
           <h3 className="font-display text-lg font-extrabold text-[#0C173B] mb-5">
-            Admin Feedback &amp; Rejections
+            Admin Review Feedback
           </h3>
-          {sessionsWithRejects.length > 0 ? (
+          {myRejects.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {sessionsWithRejects.map((item) => (
+              {myRejects.map((item) => (
                 <div
                   key={item._id}
                   onClick={() => setSelectedRejection(item)}
@@ -312,11 +498,9 @@ const TutorDashboard = () => {
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-display text-sm font-bold text-[#0C173B] truncate">
-                        {item.tutor?.sessionTitle || "Session"}
+                        {item.session?.sessionTitle || "Study Session"}
                       </h4>
-                      <p className="text-xs text-[#6B7A99] truncate">
-                        {item.tutor?.name || "Tutor"}
-                      </p>
+                      <p className="text-xs text-[#6B7A99]">Needs revision</p>
                     </div>
                   </div>
                   <p className="text-xs font-semibold text-red-700 bg-red-50 rounded-xl px-3 py-2">
@@ -344,13 +528,13 @@ const TutorDashboard = () => {
         </div>
       )}
 
-      {/* Feedback Modal */}
+      {/* Rejection Feedback Modal */}
       {selectedRejection && (
         <div className="fixed inset-0 bg-[#0C173B]/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-2xl p-6 sm:p-7 w-full max-w-md space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-extrabold text-[#0C173B]">
-                Feedback Details
+                Admin Feedback
               </h3>
               <button
                 type="button"
@@ -362,13 +546,17 @@ const TutorDashboard = () => {
             </div>
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-xs font-bold uppercase text-[#7D89A3]">Reason</p>
+                <p className="text-xs font-bold uppercase text-[#7D89A3]">
+                  Reason
+                </p>
                 <p className="mt-1 p-3 rounded-xl bg-red-50 text-red-700 font-semibold">
                   {selectedRejection.rejectionReason}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-bold uppercase text-[#7D89A3]">Notes</p>
+                <p className="text-xs font-bold uppercase text-[#7D89A3]">
+                  Notes
+                </p>
                 <p className="mt-1 p-3 rounded-xl bg-cream text-[#3A4664]">
                   {selectedRejection.feedback}
                 </p>

@@ -19,17 +19,33 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   try {
     const { id } = await params;
-    const { status, registrationFee } = await request.json();
+    const body = await request.json();
     const { tutorCollection } = await getCollections();
     const filter = { _id: new ObjectId(id) };
-    const updateData = {
-      $set: {
-        status,
-        registrationFee,
-      },
-    };
-    const result = await tutorCollection.updateOne(filter, updateData, {
-      upsert: true,
+
+    const allowedFields = [
+      "status",
+      "registrationFee",
+      "sessionTitle",
+      "sessionDescription",
+      "category",
+      "sessionImage",
+      "registrationStartDate",
+      "registrationEndDate",
+      "classStartTime",
+      "classEndTime",
+      "sessionDuration",
+    ];
+
+    const updateFields = {};
+    for (const key of allowedFields) {
+      if (body[key] !== undefined) {
+        updateFields[key] = body[key];
+      }
+    }
+
+    const result = await tutorCollection.updateOne(filter, {
+      $set: updateFields,
     });
     return NextResponse.json(result);
   } catch (error) {
