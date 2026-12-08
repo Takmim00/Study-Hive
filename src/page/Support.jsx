@@ -1,212 +1,306 @@
 "use client";
 
-import { FileText, Video, AlertCircle, MessageCircle, Phone, Mail, Clock, Search, ChevronRight } from "lucide-react"
+import {
+  AlertCircle,
+  ArrowRight,
+  ChevronRight,
+  Clock,
+  FileText,
+  Mail,
+  MessageCircle,
+  Phone,
+  Search,
+  Video,
+} from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+const supportItems = [
+  {
+    title: "Articles & Guides",
+    description:
+      "Learn how to book sessions, access tutor-shared materials, and get the most out of your StudyHive dashboard.",
+    icon: FileText,
+    iconTint: "bg-royal-50 text-royal-600",
+    accentBar: "bg-royal-600",
+    buttonText: "Browse FAQ",
+    href: "/#faq",
+  },
+  {
+    title: "Video Walkthroughs",
+    description:
+      "Quick visual tutorials covering live sessions, note organization, and tutor onboarding.",
+    icon: Video,
+    iconTint: "bg-[#FDF0DC] text-honey-600",
+    accentBar: "bg-honey-500",
+    extraText: "Coming soon",
+    buttonText: "Explore Courses",
+    href: "/course",
+  },
+  {
+    title: "Report an Issue",
+    description:
+      "Spotted a bug or need account assistance? Reach our StudyHive team directly and we will sort it out quickly.",
+    email: "support@studyhive.com",
+    hours: "Mon – Fri, 9:00 AM – 7:00 PM",
+    icon: AlertCircle,
+    iconTint: "bg-royal-50 text-royal-600",
+    accentBar: "bg-royal-600",
+    buttonText: "Email Support",
+    href: "mailto:support@studyhive.com",
+  },
+];
+
+const quickActions = [
+  {
+    icon: MessageCircle,
+    title: "Live Chat",
+    description: "Chat directly with our student care team",
+    status: "Online",
+    dotColor: "bg-emerald-500",
+  },
+  {
+    icon: Phone,
+    title: "Call Support",
+    description: "+1 (555) 123-4567",
+    status: "Available",
+    dotColor: "bg-royal-600",
+  },
+  {
+    icon: Mail,
+    title: "Email Us",
+    description: "support@studyhive.com",
+    status: "24/7",
+    dotColor: "bg-honey-500",
+  },
+];
+
+const popularArticles = [
+  "How to find the right tutor for your subject",
+  "Booking your first free or paid study session",
+  "Accessing tutor-shared materials in your dashboard",
+  "Creating and organizing personal study notes",
+  "Cancellation and rescheduling policies",
+  "How to register and get approved as a StudyHive tutor",
+];
 
 const Support = () => {
-  const supportItems = [
-    {
-      title: "Articles & FAQ",
-      description:
-        "Learn more about Tutor Platform and how to get things done. Have a quick question? This is also the space for all frequently asked questions.",
-      image: "https://i.ibb.co.com/B51mqYJW/img1.webp",
-      icon: FileText,
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200",
-      buttonText: "Browse Articles",
-      buttonColor: "bg-blue-600 hover:bg-blue-700",
-    },
-    {
-      title: "Video Tutorials",
-      description:
-        "Watch our video tutorials to learn all ins and outs of Tutor Platform. Leave your email below to get a chance to join our webinars and live Q&As.",
-      image: "https://i.ibb.co.com/tMw200Zb/img2.webp",
-      icon: Video,
-      bgColor: "bg-yellow-50",
-      borderColor: "border-yellow-200",
-      extraText: "(coming soon)",
-      buttonText: "Watch Videos",
-      buttonColor: "bg-yellow-600 hover:bg-yellow-700",
-    },
-    {
-      title: "Report an Issue",
-      description: "Click above to report an issue through the report dialog or shoot us an email at",
-      email: "support@tutor-platform.com",
-      hours: "Weekdays, 9:00 - 19:00 CET",
-      image: "https://i.ibb.co.com/nMB8n4P6/img3.webp",
-      icon: AlertCircle,
-      bgColor: "bg-pink-50",
-      borderColor: "border-pink-200",
-      buttonText: "Report Issue",
-      buttonColor: "bg-pink-600 hover:bg-pink-700",
-    },
-  ]
+  const [query, setQuery] = useState("");
 
-  const quickActions = [
-    {
-      icon: MessageCircle,
-      title: "Live Chat",
-      description: "Chat with our support team",
-      status: "Online",
-      statusColor: "bg-green-500",
-    },
-    {
-      icon: Phone,
-      title: "Call Support",
-      description: "+1 (555) 123-4567",
-      status: "Available",
-      statusColor: "bg-blue-500",
-    },
-    {
-      icon: Mail,
-      title: "Email Us",
-      description: "Get help via email",
-      status: "24/7",
-      statusColor: "bg-purple-500",
-    },
-  ]
+  const filteredArticles = popularArticles.filter((article) =>
+    article.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
-    <div className="">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
-        <div className="w-11/12 mx-auto px-4 py-12 text-center">
-          <h1 className="text-4xl font-bold mb-4">How can we help you?</h1>
-          <p className="text-blue-100 text-lg mb-8">
-            Find answers, get support, and learn how to make the most of Tutor Platform
+    <div className="bg-cream min-h-[calc(100vh-76px)]">
+      {/* Ocean Royal-Blue Hero Header with Sculpted Bottom Wave */}
+      <section className="relative bg-gradient-to-b from-[#0842B4] via-[#063192] to-[#042370] text-white pt-14 pb-24 sm:pt-16 sm:pb-28 overflow-hidden">
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 text-center animate-fade-up">
+          <p
+            style={{
+              fontFamily: "var(--font-kaushan), var(--font-caveat), cursive",
+            }}
+            className="text-2xl sm:text-3xl text-[#FFC93C] mb-2"
+          >
+            StudyHive Help Center
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight leading-[1.08]">
+            How can we help you?
+          </h1>
+          <p className="text-[15.5px] sm:text-[17px] text-[#DCE9FF] mt-3.5 max-w-xl mx-auto leading-relaxed">
+            Find quick answers, guides, and direct support from the StudyHive
+            team.
           </p>
 
-          {/* Search Bar */}
-          <div className="max-w-2xl mx-auto relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          {/* Floating Search Pill */}
+          <div className="max-w-2xl mx-auto mt-8 relative">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-[#7D89A3] w-5 h-5" />
             <input
               type="text"
-              placeholder="Search for help articles, tutorials, or common questions..."
-              className="w-full pl-12 pr-4 py-4 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search help articles, booking steps, or common questions..."
+              className="w-full h-14 pl-13 pr-6 rounded-full bg-[#FDFBF9] text-[#0C173B] placeholder:text-[#8C96AA] text-sm sm:text-base shadow-[0_18px_40px_-10px_rgba(2,14,54,0.45)] focus:outline-none focus:ring-2 focus:ring-[#FFC93C]"
             />
           </div>
         </div>
-      </div>
 
-      <div className="w-11/12 mx-auto px-4 py-12">
-        {/* Quick Actions */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold  mb-6 text-center">Need immediate help?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {quickActions.map((action, index) => (
-              <div
-                key={index}
-                className=" rounded-lg p-6 shadow-sm border hover:shadow-md transition-shadow cursor-pointer"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <action.icon className="w-6 h-6 text-gray-500" />
+        {/* Smooth Bottom Cream Wave */}
+        <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none pointer-events-none">
+          <svg
+            viewBox="0 0 1440 80"
+            fill="none"
+            className="w-full h-12 sm:h-16 block"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 36C280 86 580 12 880 48C1120 76 1300 28 1440 42V80H0V36Z"
+              fill="#FBF7F4"
+            />
+          </svg>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-16">
+        {/* Quick Contact Channels */}
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0C173B] text-center mb-8">
+            Need immediate help?
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {quickActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <div
+                  key={action.title}
+                  className="group rounded-[26px] bg-white border border-[#EAE2D8] p-6 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 flex items-center gap-4"
+                >
+                  <div className="w-13 h-13 rounded-2xl bg-[#FDF0DC] text-honey-600 flex items-center justify-center shrink-0">
+                    <Icon className="w-6 h-6" />
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold ">{action.title}</h3>
-                      <span className={`w-2 h-2 rounded-full ${action.statusColor}`}></span>
-                      <span className="text-xs text-gray-500">{action.status}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <h3 className="font-display text-base font-extrabold text-[#0C173B]">
+                        {action.title}
+                      </h3>
+                      <span
+                        className={`w-2 h-2 rounded-full ${action.dotColor}`}
+                      />
+                      <span className="text-xs font-semibold text-[#6B7A99]">
+                        {action.status}
+                      </span>
                     </div>
-                    <p className="text-sm text-gray-500">{action.description}</p>
+                    <p className="text-sm text-[#475573] truncate">
+                      {action.description}
+                    </p>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-gray-400" />
+                  <ChevronRight className="w-5 h-5 text-[#9AA6BF] group-hover:text-royal-600 group-hover:translate-x-0.5 transition-all" />
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Main Support Cards */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold  mb-8 text-center">Browse by category</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {supportItems.map((item, index) => (
-              <div
-                key={index}
-                className={`${item.bgColor} ${item.borderColor} border-2 rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col h-full`}
-              >
-                <div className="relative">
-                  <img src={item.image || "/placeholder.svg"} alt={item.title} className="w-full h-48 object-cover" />
-                  <div className="absolute top-4 left-4 w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                    <item.icon className="w-5 h-5 text-gray-600" />
+        {/* Support Categories */}
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0C173B] text-center mb-8">
+            Browse by category
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {supportItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-[28px] bg-white border border-[#EAE2D8] p-7 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <div
+                      className={`w-13 h-13 rounded-2xl ${item.iconTint} flex items-center justify-center`}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    {item.extraText && (
+                      <span className="px-3 py-1 rounded-full bg-[#FDF0DC] text-[#B86A00] text-xs font-bold">
+                        {item.extraText}
+                      </span>
+                    )}
                   </div>
-                </div>
 
-                <div className="p-6 flex flex-col flex-grow">
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">
-                    {item.title}{" "}
-                    {item.extraText && <span className="text-sm text-gray-500 font-normal">{item.extraText}</span>}
+                  <h3 className="font-display text-xl font-extrabold text-[#0C173B]">
+                    {item.title}
                   </h3>
-                  <p className="text-gray-600 mb-4 leading-relaxed flex-grow">{item.description}</p>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-2 mb-3.5 block w-10 h-[3px] rounded-full ${item.accentBar}`}
+                  />
+
+                  <p className="text-sm text-[#475573] leading-relaxed flex-1">
+                    {item.description}
+                  </p>
 
                   {item.email && (
-                    <div className="mb-4 p-3 bg-white rounded-lg">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Mail className="w-4 h-4 text-gray-500" />
-                        <p className="font-semibold text-gray-900">{item.email}</p>
-                      </div>
-                      {item.hours && (
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-gray-500" />
-                          <p className="text-sm text-gray-600">{item.hours}</p>
-                        </div>
-                      )}
+                    <div className="mt-4 p-3.5 rounded-2xl bg-cream border border-[#EAE2D8] text-xs space-y-1.5">
+                      <p className="flex items-center gap-2 font-bold text-[#0C173B]">
+                        <Mail className="w-3.5 h-3.5 text-royal-600" />
+                        {item.email}
+                      </p>
+                      <p className="flex items-center gap-2 text-[#6B7A99]">
+                        <Clock className="w-3.5 h-3.5 text-honey-500" />
+                        {item.hours}
+                      </p>
                     </div>
                   )}
 
-                  <button
-                    className={`w-full ${item.buttonColor} text-white py-3 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center gap-2 mt-auto`}
+                  <Link
+                    href={item.href}
+                    className="mt-6 w-full py-3 rounded-full border-[1.5px] border-royal-600 text-royal-600 hover:bg-royal-600 hover:text-white text-sm font-bold transition-all inline-flex items-center justify-center gap-2"
                   >
                     {item.buttonText}
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Popular Articles */}
-        <div className=" rounded-2xl p-8 shadow-sm border">
-          <h2 className="text-2xl font-bold  mb-6">Popular Help Articles</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
-              "How to find the right tutor for your needs",
-              "Setting up your first tutoring session",
-              "Payment methods and billing information",
-              "Cancellation and rescheduling policies",
-              "How to become a verified tutor",
-              "Troubleshooting video call issues",
-            ].map((article, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-              >
-                <FileText className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                <span className="text-gray-500 hover:text-blue-600">{article}</span>
-              </div>
-            ))}
-          </div>
+        {/* Popular Help Articles */}
+        <div className="rounded-[32px] bg-white border border-[#EAE2D8] shadow-soft p-7 sm:p-10">
+          <h2 className="font-display text-2xl font-extrabold text-[#0C173B] mb-6">
+            Popular Help Articles
+          </h2>
+          {filteredArticles.length === 0 ? (
+            <p className="text-sm text-[#6B7A99] py-4">
+              No articles matched &ldquo;{query}&rdquo;. Try another keyword.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {filteredArticles.map((article) => (
+                <Link
+                  key={article}
+                  href="/#faq"
+                  className="group flex items-center justify-between gap-3 p-4 rounded-2xl bg-cream/60 hover:bg-icebg border border-transparent hover:border-[#DCE8FA] transition-all"
+                >
+                  <span className="flex items-center gap-3 text-sm font-semibold text-[#0C173B] group-hover:text-royal-600">
+                    <FileText className="w-4 h-4 text-royal-600 shrink-0" />
+                    {article}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[#9AA6BF] group-hover:text-royal-600 shrink-0" />
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Contact Footer */}
-        <div className="mt-12 text-center">
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Still need help?</h3>
-            <p className="text-gray-600 mb-6">Our support team is here to help you succeed</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
-                Contact Support
-              </button>
-              <button className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-medium transition-colors">
-                Schedule a Call
-              </button>
+        {/* Bottom Friendly Mascot Strip */}
+        <div className="relative rounded-[32px] bg-icebg border border-[#DCE8FA] px-7 sm:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <img
+              src="/images/owl-mascot.png"
+              alt="StudyHive Owl Mascot"
+              className="hidden sm:block w-20 h-auto object-contain animate-float-slow select-none"
+            />
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0C173B]">
+                Still have questions?
+              </h3>
+              <p className="text-sm sm:text-base text-[#475573] mt-1">
+                Our friendly StudyHive team is always happy to guide you.
+              </p>
             </div>
           </div>
+          <a
+            href="mailto:support@studyhive.com"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F79806] hover:bg-[#E08700] text-white text-sm font-bold transition-all shadow-[0_12px_24px_-8px_rgba(247,152,6,0.5)] shrink-0"
+          >
+            Contact Support
+            <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Support
+export default Support;
