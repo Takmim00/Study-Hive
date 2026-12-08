@@ -262,7 +262,7 @@ const WhyChooseUsSection = () => {
       />
 
       {/* Main Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-12 text-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-12 text-center">
         {/* Handwritten Golden Brush Script Tag with White Accent Dashes */}
         <div className="inline-flex items-center gap-4 mb-3">
           <svg aria-hidden="true" viewBox="0 0 28 24" fill="none" className="w-7 h-6 sm:w-8 sm:h-7 text-white/95">
@@ -280,11 +280,11 @@ const WhyChooseUsSection = () => {
         </div>
 
         {/* Bold White Section Headline */}
-        <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.45rem] font-extrabold text-white tracking-[-0.025em] leading-[1.08]">
+        <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-white tracking-[-0.025em] leading-[1.08]">
           A place students want to come back to.
         </h2>
 
-        <p className="text-[15.5px] sm:text-[17px] text-[#DCE9FF] max-w-2xl mx-auto mt-4 leading-relaxed">
+        <p className="text-[15.5px] sm:text-[17px] text-[#DCE9FF] max-w-2xl mx-auto mt-4 leading-relaxed font-medium">
           Every session is designed to combine warmth, structure, and real
           academic progress — so students feel supported, engaged, and
           confident.

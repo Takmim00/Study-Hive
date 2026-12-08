@@ -101,10 +101,10 @@ const StudySessionCards = () => {
         <circle cx="86" cy="52" r="3.5" stroke="currentColor" strokeWidth="2.2" />
       </svg>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
         {/* Centered 2-Line Bold Dribbble-Style Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.55rem] font-extrabold text-[#0C173B] leading-[1.08] tracking-[-0.028em]">
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-[#0C173B] leading-[1.08] tracking-[-0.025em]">
             <span className="block">Study Sessions,</span>
             <span className="text-royal-600 relative inline-block mt-0.5">
               clearly organised
@@ -327,7 +327,7 @@ const StudySessionCards = () => {
         </div>
 
         {/* Dribbble-Style Bottom Guidance Strip with Pop-Out StudyHive Owl Mascot */}
-        <div className="relative mt-16 sm:mt-20 max-w-5xl mx-auto">
+        <div className="relative mt-16 sm:mt-20 max-w-6xl mx-auto">
           <div className="relative rounded-[32px] bg-[#FDFBF9] border border-[#E5EEFA] shadow-[0_20px_50px_-16px_rgba(12,23,59,0.11)] px-6 sm:px-10 py-7 sm:py-8 flex flex-col lg:flex-row items-center justify-between gap-6 lg:pr-56">
             {/* Left: Colorful Calendar + Clock Icon & Copy */}
             <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-5">
