@@ -216,7 +216,7 @@ const Banner = () => {
                   <img
                     src="/images/owl-mascot.png"
                     alt="StudyHive owl mascot wearing a graduation cap"
-                    className="w-[108px] lg:w-[118px] h-auto object-contain select-none pointer-events-none"
+                    className="w-[108px] lg:w-[118px] h-auto object-contain select-none pointer-events-none animate-float-slow"
                   />
                 </div>
               </div>

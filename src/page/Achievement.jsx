@@ -297,7 +297,7 @@ const Achievement = () => {
             <img
               src="/images/owl-mascot.png"
               alt="StudyHive owl mascot ready to help you get started"
-              className="w-full h-auto object-contain drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)]"
+              className="w-full h-auto object-contain drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)] animate-float-slow"
             />
           </div>
         </div>

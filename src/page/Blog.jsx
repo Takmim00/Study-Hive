@@ -424,7 +424,7 @@ const WhyChooseUsSection = () => {
               <img
                 src="/images/owl-mascot.png"
                 alt="StudyHive owl mascot teaching at the chalkboard"
-                className="w-[152px] sm:w-[168px] h-auto object-contain drop-shadow-[0_14px_20px_rgba(2,14,54,0.45)] select-none"
+                className="w-[152px] sm:w-[168px] h-auto object-contain drop-shadow-[0_14px_20px_rgba(2,14,54,0.45)] select-none animate-float-slow"
               />
             </div>
           </div>
