@@ -1,166 +1,157 @@
-"use client"
+"use client";
 
-import { useQuery } from "@tanstack/react-query"
-import { FaSwatchbook } from "react-icons/fa"
-import { FaUsers } from "react-icons/fa6"
-import { SiMaterialformkdocs } from "react-icons/si"
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-import useAuth from "../../hook/useAuth"
-import useAxiosSecure from "../../hook/useAxiosSecure"
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, FolderOpen, Sparkles, Users } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import useAuth from "../../hook/useAuth";
+import useAxiosSecure from "../../hook/useAxiosSecure";
 
-// Custom color palette
-const colors = ["#4361EE", "#3A0CA3", "#7209B7", "#F72585", "#4CC9F0", "#4895EF"]
+const colors = ["#3B7BF8", "#F79806", "#0C173B"];
 
 const StudentDashboard = () => {
-  const { user } = useAuth()
-  const axiosSecure = useAxiosSecure()
-  const { data: stats = [] } = useQuery({
+  const { user } = useAuth();
+  const axiosSecure = useAxiosSecure();
+  const { data: stats = {} } = useQuery({
     queryKey: ["admin-stats"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/admin-stats")
-      return res.data
+      const res = await axiosSecure.get("/admin-stats");
+      return res.data || {};
     },
-  })
+  });
 
   const statsArray = [
-    { category: "Users", quantity: stats.user },
-    { category: "Booked", quantity: stats.booked },
-    { category: "Metarials", quantity: stats.metarials },
-  ]
+    { category: "Community", label: "Active Users", quantity: stats.user || 0, icon: Users },
+    { category: "Booked", label: "Booked Sessions", quantity: stats.booked || 0, icon: BookOpen },
+    { category: "Materials", label: "Study Materials", quantity: stats.metarials || 0, icon: FolderOpen },
+  ];
 
-  const getPath = (x, y, width, height) => {
-    return `M${x},${y + height}C${x + width / 3},${y + height} ${x + width / 2},${y + height / 3}
-    ${x + width / 2}, ${y}
-    C${x + width / 2},${y + height / 3} ${x + (2 * width) / 3},${y + height} ${x + width}, ${y + height}
-    Z`
-  }
-
-  const TriangleBar = (props) => {
-    const { fill, x, y, width, height } = props
-    return <path d={getPath(x, y, width, height)} stroke="none" fill={fill} />
-  }
-
-  // Custom tooltip for the chart
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white p-2 border border-gray-200 shadow-md rounded-md">
-          <p className="font-medium">{`${label}: ${payload[0].value}`}</p>
+        <div className="rounded-xl bg-[#0C173B] text-white px-3.5 py-2 shadow-lg text-xs font-semibold">
+          {`${label}: ${payload[0].value}`}
         </div>
-      )
+      );
     }
-    return null
-  }
+    return null;
+  };
 
   return (
-    <div className="p-6 ">
-      {/* Welcome Header */}
-      <div className="mb-8">
-        <h2 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">
-          <span>Hi, Welcome </span> {user?.displayName ? user.displayName : "Back"}
-        </h2>
-        <div className="h-1 w-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full mt-2"></div>
+    <div className="space-y-8">
+      {/* Welcome Banner */}
+      <div className="relative rounded-[28px] bg-gradient-to-r from-[#0842B4] via-[#063192] to-[#042370] text-white p-7 sm:p-9 overflow-hidden shadow-card">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#FFE082] text-xs font-bold mb-3">
+              <Sparkles className="w-3.5 h-3.5" />
+              Student Dashboard
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Welcome back,{" "}
+              <span className="text-[#FFC93C]">
+                {user?.displayName || "Learner"}
+              </span>
+            </h1>
+            <p className="text-sm sm:text-base text-[#DCE9FF] mt-2 max-w-xl">
+              Track your booked study sessions, explore tutor materials, and
+              keep your personal notes organized.
+            </p>
+          </div>
+          <img
+            src="/images/owl-mascot.png"
+            alt="StudyHive Owl"
+            className="hidden sm:block w-24 h-auto object-contain animate-float-slow shrink-0"
+          />
+        </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {statsArray.map((stat, index) => (
-          <div
-            key={index}
-            className="bg-white rounded-xl shadow-md overflow-hidden border-b-4 transition-transform hover:-translate-y-1"
-            style={{ borderBottomColor: colors[index] }}
-          >
-            <div className="p-5">
-              <div className="flex justify-between items-center">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {statsArray.map((stat, index) => {
+          const Icon = stat.icon;
+          const color = colors[index % colors.length];
+          return (
+            <div
+              key={stat.category}
+              className="rounded-[24px] bg-white border border-[#EAE2D8] p-6 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300"
+            >
+              <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-gray-500 text-sm uppercase tracking-wider font-medium">{stat.category}</div>
-                  <div className="text-3xl text-gray-800 font-bold mt-1">{stat.quantity || 0}</div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#7D89A3]">
+                    {stat.label}
+                  </p>
+                  <p className="font-display text-3xl font-extrabold text-[#0C173B] mt-1.5">
+                    {stat.quantity}
+                  </p>
                 </div>
                 <div
-                  className="w-12 h-12 rounded-lg flex items-center justify-center"
-                  style={{ backgroundColor: `${colors[index]}20` }}
+                  className="w-13 h-13 rounded-2xl flex items-center justify-center"
+                  style={{ backgroundColor: `${color}18`, color }}
                 >
-                  {index === 0 && <FaUsers className="text-2xl" style={{ color: colors[index] }} />}
-                  {index === 1 && <FaSwatchbook className="text-2xl" style={{ color: colors[index] }} />}
-                  {index === 2 && <SiMaterialformkdocs className="text-2xl" style={{ color: colors[index] }} />}
+                  <Icon className="w-6 h-6" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-sm">
-                {index !== 2 ? (
-                  <div className="flex items-center text-green-500">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 mr-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M5 10l7-7m0 0l7 7m-7-7v18"
-                      />
-                    </svg>
-                    <span>400 (22%)</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center text-red-500">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 mr-1"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                      />
-                    </svg>
-                    <span>90 (14%)</span>
-                  </div>
-                )}
+              <div className="mt-4 h-1.5 w-full rounded-full bg-cream overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: "68%", backgroundColor: color }}
+                />
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Chart Section */}
-      <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4 text-gray-700">Statistics Overview</h3>
-        <div className="w-full" style={{ height: "400px" }}>
+      {/* Chart Card */}
+      <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sm:p-8">
+        <div className="mb-6">
+          <h2 className="font-display text-xl font-extrabold text-[#0C173B]">
+            Platform Activity Overview
+          </h2>
+          <p className="text-sm text-[#6B7A99] mt-0.5">
+            Live breakdown of users, booked sessions, and shared materials.
+          </p>
+        </div>
+
+        <div className="w-full h-[340px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={statsArray}
-              margin={{
-                top: 20,
-                right: 30,
-                left: 20,
-                bottom: 20,
-              }}
-              barSize={60}
+              margin={{ top: 16, right: 20, left: 0, bottom: 10 }}
+              barSize={54}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-              <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: "#6B7280", fontSize: 14 }} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#6B7280", fontSize: 14 }} />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar
-                dataKey="quantity"
-                fill="#8884d8"
-                shape={<TriangleBar />}
-                label={{
-                  position: "top",
-                  fill: "#6B7280",
-                  fontSize: 14,
-                  fontWeight: "bold",
-                }}
-              >
+              <CartesianGrid
+                strokeDasharray="4 4"
+                stroke="#EAE2D8"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="category"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#475573", fontSize: 13, fontWeight: 600 }}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#7D89A3", fontSize: 12 }}
+              />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: "#FBF7F4" }} />
+              <Bar dataKey="quantity" radius={[14, 14, 4, 4]}>
                 {statsArray.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={colors[index % colors.length]}
+                  />
                 ))}
               </Bar>
             </BarChart>
@@ -168,7 +159,7 @@ const StudentDashboard = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default StudentDashboard
+export default StudentDashboard;
