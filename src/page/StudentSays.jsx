@@ -47,9 +47,9 @@ const StudentSays = () => {
   };
 
   return (
-    <section className="bg-cream py-16 sm:py-20">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section className="bg-cream py-16 sm:py-22">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Warm Photograph with Subtle Tilted Accent Layer */}
           <div className="lg:col-span-6">
             <div className="relative">
@@ -69,7 +69,7 @@ const StudentSays = () => {
 
           {/* Right Heading + Floating Review Carousel Card */}
           <div className="lg:col-span-6 space-y-6">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.95rem] font-extrabold text-[#0C173B] leading-[1.1] tracking-[-0.025em]">
               Trusted by learners who want both{" "}
               <span className="text-honey-500 underline decoration-honey-400/50 decoration-4 underline-offset-4">
                 confidence and results

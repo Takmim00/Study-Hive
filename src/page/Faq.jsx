@@ -52,18 +52,21 @@ const FaqSection = () => {
 
   return (
     <section id="faq" className="bg-cream py-16 sm:py-24">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left Sticky Editorial Intro */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
             <div>
-              <p className="font-script text-2xl sm:text-3xl text-honey-500 mb-1">
+              <p
+                style={{ fontFamily: "var(--font-kaushan), var(--font-caveat), cursive" }}
+                className="text-2xl sm:text-3xl text-honey-500 mb-1.5"
+              >
                 Every question answered
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-extrabold text-[#0C173B] leading-[1.1] tracking-[-0.025em]">
                 Frequently asked questions
               </h2>
-              <p className="text-sm sm:text-base text-ink-secondary mt-3 leading-relaxed">
+              <p className="text-[15.5px] sm:text-[17px] text-[#3A4664] font-medium mt-3 leading-relaxed">
                 Everything you need to know about joining sessions, booking
                 verified tutors, and organizing your study materials.
               </p>
@@ -112,7 +115,7 @@ const FaqSection = () => {
                     aria-expanded={isOpen}
                     className="w-full px-6 py-5 text-left flex items-center justify-between gap-4"
                   >
-                    <span className="font-display text-sm sm:text-base font-bold text-ink">
+                    <span className="font-display text-[15.5px] sm:text-[17px] font-bold text-[#0C173B]">
                       {faq.question}
                     </span>
                     <span
@@ -135,7 +138,7 @@ const FaqSection = () => {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="px-6 pb-5 text-sm text-ink-secondary leading-relaxed">
+                      <p className="px-6 pb-5 text-[14.5px] text-[#475573] leading-[1.65]">
                         {faq.answer}
                       </p>
                     </div>
