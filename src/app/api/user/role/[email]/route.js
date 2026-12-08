@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { verifyAdminRequest } from "@/lib/auth";
 import { getCollections } from "@/lib/mongodb";
 
 export async function PATCH(request, { params }) {
   try {
+    const { errorResponse } = await verifyAdminRequest(request);
+    if (errorResponse) return errorResponse;
+
     const { email } = await params;
     const { role } = await request.json();
     const { userCollection } = await getCollections();

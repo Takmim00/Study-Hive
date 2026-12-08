@@ -1,20 +1,37 @@
 "use client";
 
+import axios from "axios";
 import {
   BadgeCheck,
+  Check,
   Fingerprint,
   Mail,
+  Pencil,
   ShieldAlert,
   ShieldCheck,
   User2,
+  X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import UserAvatar from "../components/shared/UserAvatar";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
-import UserAvatar from "../components/shared/UserAvatar";
 
 const Profile = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, updateUserProfile } = useAuth();
   const [role, isLoading] = useRole();
+  const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setDisplayName(user.displayName || "");
+      setPhotoURL(user.photoURL || "");
+    }
+  }, [user]);
 
   if (loading || isLoading) {
     return (
@@ -24,21 +41,64 @@ const Profile = () => {
     );
   }
 
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    if (!displayName.trim()) {
+      toast.error("Display name cannot be empty.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateUserProfile(displayName.trim(), photoURL.trim());
+      await axios.patch("/api/users", {
+        email: user.email,
+        name: displayName.trim(),
+        photo: photoURL.trim(),
+      });
+      toast.success("Profile updated successfully!");
+      setIsEditing(false);
+    } catch (err) {
+      toast.error(err?.message || "Failed to update profile.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 pb-10">
       {/* Header */}
-      <div>
-        <p
-          style={{
-            fontFamily: "var(--font-kaushan), var(--font-caveat), cursive",
-          }}
-          className="text-2xl text-honey-500"
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p
+            style={{
+              fontFamily: "var(--font-kaushan), var(--font-caveat), cursive",
+            }}
+            className="text-2xl text-honey-500"
+          >
+            Account settings
+          </p>
+          <h1 className="font-display text-3xl font-extrabold text-[#0C173B] tracking-tight">
+            My Profile
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsEditing((prev) => !prev)}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#EAE2D8] hover:border-royal-500 text-sm font-bold text-[#0C173B] shadow-soft transition-colors self-start"
         >
-          Account settings
-        </p>
-        <h1 className="font-display text-3xl font-extrabold text-[#0C173B] tracking-tight">
-          My Profile
-        </h1>
+          {isEditing ? (
+            <>
+              <X className="w-4 h-4 text-red-500" />
+              Cancel Edit
+            </>
+          ) : (
+            <>
+              <Pencil className="w-4 h-4 text-royal-600" />
+              Edit Profile
+            </>
+          )}
+        </button>
       </div>
 
       {/* Main Profile Banner Card */}
@@ -48,8 +108,8 @@ const Profile = () => {
           <div className="absolute left-7 -bottom-12">
             <div className="w-24 h-24 rounded-full border-4 border-white overflow-hidden bg-icebg shadow-md flex items-center justify-center">
               <UserAvatar
-                src={user?.photoURL}
-                name={user?.displayName}
+                src={photoURL || user?.photoURL}
+                name={displayName || user?.displayName}
                 email={user?.email}
                 sizeClass="w-full h-full"
                 textClass="text-3xl"
@@ -67,10 +127,49 @@ const Profile = () => {
         </div>
 
         <div className="pt-16 pb-7 px-7">
-          <h2 className="font-display text-2xl font-extrabold text-[#0C173B]">
-            {user?.displayName || "StudyHive Member"}
-          </h2>
-          <p className="text-sm text-[#6B7A99] mt-0.5">{user?.email}</p>
+          {isEditing ? (
+            <form onSubmit={handleSaveProfile} className="space-y-4 max-w-lg">
+              <div>
+                <label className="block text-xs font-bold text-[#475573] mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-2xl bg-cream/60 border border-[#E2DCD2] text-sm font-semibold text-[#0C173B] focus:outline-none focus:ring-2 focus:ring-royal-500/30"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#475573] mb-1.5">
+                  Profile Photo URL (leave blank for initials badge)
+                </label>
+                <input
+                  type="url"
+                  value={photoURL}
+                  onChange={(e) => setPhotoURL(e.target.value)}
+                  placeholder="https://images.unsplash.com/..."
+                  className="w-full px-4 py-2.5 rounded-2xl bg-cream/60 border border-[#E2DCD2] text-sm text-[#0C173B] focus:outline-none focus:ring-2 focus:ring-royal-500/30"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 disabled:bg-royal-400 text-white text-sm font-bold shadow-soft transition-colors"
+              >
+                <Check className="w-4 h-4" />
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </form>
+          ) : (
+            <>
+              <h2 className="font-display text-2xl font-extrabold text-[#0C173B]">
+                {displayName || user?.displayName || "StudyHive Member"}
+              </h2>
+              <p className="text-sm text-[#6B7A99] mt-0.5">{user?.email}</p>
+            </>
+          )}
 
           <div className="mt-5 pt-5 border-t border-dashed border-[#E2DCD2]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#7D89A3] mb-1.5 flex items-center gap-1.5">
@@ -97,7 +196,7 @@ const Profile = () => {
               Full Name
             </p>
             <p className="text-sm font-bold text-[#0C173B]">
-              {user?.displayName || "Not provided"}
+              {displayName || user?.displayName || "Not provided"}
             </p>
           </div>
 

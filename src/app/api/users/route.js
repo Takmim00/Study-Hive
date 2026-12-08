@@ -55,3 +55,37 @@ export async function POST(request) {
     );
   }
 }
+
+export async function PATCH(request) {
+  try {
+    const { userCollection } = await getCollections();
+    const { email, name, photo } = await request.json();
+
+    if (!email) {
+      return NextResponse.json(
+        { error: "Email is required to update profile." },
+        { status: 400 }
+      );
+    }
+
+    const updateFields = {};
+    if (typeof name === "string" && name.trim()) {
+      updateFields.name = name.trim();
+    }
+    if (typeof photo === "string") {
+      updateFields.photo = photo.trim();
+    }
+
+    const result = await userCollection.updateOne(
+      { email },
+      { $set: updateFields }
+    );
+
+    return NextResponse.json({ success: true, result });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to update profile", details: error.message },
+      { status: 500 }
+    );
+  }
+}

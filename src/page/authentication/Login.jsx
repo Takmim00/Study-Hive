@@ -18,11 +18,12 @@ import { toast } from "react-toastify";
 import { AuthContext } from "../../provider/AuthProvider";
 
 const Login = () => {
-  const { userLogin, googleSignIn, handleGithubLogin } =
+  const { userLogin, googleSignIn, handleGithubLogin, resetPassword } =
     useContext(AuthContext);
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [emailInput, setEmailInput] = useState("");
 
   const getRedirectPath = () => {
     if (typeof window !== "undefined") {
@@ -50,6 +51,20 @@ const Login = () => {
       return "This domain is not authorized in Firebase Auth settings.";
     }
     return err?.message || "Sign in failed. Please try again.";
+  };
+
+  const handleForgotPassword = async () => {
+    const email = emailInput.trim();
+    if (!email) {
+      toast.info("Please enter your email address above first.");
+      return;
+    }
+    try {
+      await resetPassword(email);
+      toast.success("Password reset link sent! Please check your email inbox.");
+    } catch (err) {
+      toast.error(getFriendlyError(err));
+    }
   };
 
   const handleSubmit = (e) => {
@@ -201,6 +216,8 @@ const Login = () => {
                     id="login-email"
                     name="email"
                     type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
                     placeholder="your.email@example.com"
                     className="w-full h-12 pl-11 pr-4 rounded-xl bg-[#F4F0E9]/70 border border-[#DFD8CC] text-sm text-[#0C173B] placeholder:text-[#8C96AA] focus:outline-none focus:ring-2 focus:ring-royal-600 focus:bg-white transition-all"
                     required
@@ -209,12 +226,21 @@ const Login = () => {
               </div>
 
               <div>
-                <label
-                  htmlFor="password"
-                  className="block text-[13px] font-bold text-[#0C173B] mb-2"
-                >
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    htmlFor="password"
+                    className="block text-[13px] font-bold text-[#0C173B]"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-xs font-bold text-royal-600 hover:text-royal-700 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative group">
                   <Lock className="w-4 h-4 text-[#7D89A3] group-focus-within:text-royal-600 transition-colors absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
