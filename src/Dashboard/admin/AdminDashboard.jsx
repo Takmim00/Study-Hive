@@ -106,7 +106,7 @@ const AdminDashboard = () => {
                   </p>
                 </div>
                 <div
-                  className="w-13 h-13 rounded-2xl flex items-center justify-center"
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center"
                   style={{ backgroundColor: `${color}18`, color }}
                 >
                   <Icon className="w-6 h-6" />

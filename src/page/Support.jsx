@@ -115,13 +115,13 @@ const Support = () => {
 
           {/* Floating Search Pill */}
           <div className="max-w-2xl mx-auto mt-8 relative">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-[#7D89A3] w-5 h-5" />
+            <Search className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#7D89A3] w-5 h-5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search help articles, booking steps, or common questions..."
-              className="w-full h-14 pl-13 pr-6 rounded-full bg-[#FDFBF9] text-[#0C173B] placeholder:text-[#8C96AA] text-sm sm:text-base shadow-[0_18px_40px_-10px_rgba(2,14,54,0.45)] focus:outline-none focus:ring-2 focus:ring-[#FFC93C]"
+              className="w-full h-14 pl-14 pr-6 rounded-full bg-[#FDFBF9] text-[#0C173B] placeholder:text-[#8C96AA] text-sm sm:text-base shadow-[0_18px_40px_-10px_rgba(2,14,54,0.45)] focus:outline-none focus:ring-2 focus:ring-[#FFC93C]"
             />
           </div>
         </div>
@@ -156,7 +156,7 @@ const Support = () => {
                   key={action.title}
                   className="group rounded-[26px] bg-white border border-[#EAE2D8] p-6 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 flex items-center gap-4"
                 >
-                  <div className="w-13 h-13 rounded-2xl bg-[#FDF0DC] text-honey-600 flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[#FDF0DC] text-honey-600 flex items-center justify-center shrink-0">
                     <Icon className="w-6 h-6" />
                   </div>
                   <div className="flex-1 min-w-0">

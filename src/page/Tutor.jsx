@@ -71,7 +71,7 @@ const Tutor = () => {
 
         {/* Clean Search Bar */}
         <div className="max-w-xl mx-auto mb-12 animate-fade-up">
-          <div className="relative rounded-full bg-[#FDFBF9] border border-[#E5DEC9] shadow-[0_12px_30px_-12px_rgba(12,23,59,0.08)] flex items-center px-5 h-13">
+          <div className="relative rounded-full bg-[#FDFBF9] border border-[#E5DEC9] shadow-[0_12px_30px_-12px_rgba(12,23,59,0.08)] flex items-center px-5 h-14">
             <Search className="w-4 h-4 text-[#7D89A3] shrink-0" />
             <input
               type="text"
