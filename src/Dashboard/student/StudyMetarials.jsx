@@ -2,285 +2,233 @@
 
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { useState } from "react";
+import {
+  BookOpen,
+  Clock,
+  FolderOpen,
+  Search,
+  User2,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import useAuth from "../../hook/useAuth";
 import ViewMetarialsModal from "../../modal/ViewMetarialsModal";
+
+const FALLBACK_IMG =
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80";
 
 const StudyMetarials = () => {
   const { user, loading } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSession, setSelectedSession] = useState(null);
+  const [selectedTitle, setSelectedTitle] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [hoveredCard, setHoveredCard] = useState(null);
 
+  // Only fetch sessions that THIS student actually booked
   const { data: booked = [], isLoading } = useQuery({
     queryKey: ["bookedSessions", user?.email],
     enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const { data } = await axios.get(
-        `/api/viewBooked?email=${user?.email}`
-      );
-      return data;
+      const { data } = await axios.get(`/api/viewBooked?email=${user?.email}`);
+      return Array.isArray(data) ? data : [];
     },
   });
 
-  const { data: materialData = [], refetch: refetchMaterialData } = useQuery({
+  // Deduplicate booked sessions by sessionId so each enrolled session appears once
+  const uniqueBooked = useMemo(() => {
+    const map = new Map();
+    booked.forEach((b) => {
+      if (b.sessionId && !map.has(b.sessionId)) {
+        map.set(b.sessionId, b);
+      }
+    });
+    return Array.from(map.values());
+  }, [booked]);
+
+  const { data: materialData = [], isFetching: isMaterialsLoading } = useQuery({
     queryKey: ["sessionMaterials", selectedSession],
     enabled: !loading && !!selectedSession,
     queryFn: async () => {
       const { data } = await axios.get(
         `/api/metarials/session/${selectedSession}`
       );
-      return data || [];
+      return Array.isArray(data) ? data : [];
     },
   });
 
-  // Filter and search logic
-  const filteredSessions = booked.filter((book) => {
-    const matchesSearch = book.sessionTitle
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesFilter =
-      activeFilter === "all" ||
-      book.status.toLowerCase() === activeFilter.toLowerCase();
+  const filteredSessions = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return uniqueBooked;
+    return uniqueBooked.filter(
+      (b) =>
+        (b.sessionTitle || "").toLowerCase().includes(q) ||
+        (b.tutorName || "").toLowerCase().includes(q)
+    );
+  }, [uniqueBooked, searchTerm]);
 
-    return matchesSearch && matchesFilter;
-  });
-
-  const handleModalOpen = (sessionId) => {
-    setSelectedSession(sessionId);
+  const handleModalOpen = (book) => {
+    setSelectedSession(book.sessionId);
+    setSelectedTitle(book.sessionTitle || "Study Session");
     setIsModalOpen(true);
-    refetchMaterialData();
   };
 
   const handleModalClose = () => {
     setIsModalOpen(false);
     setSelectedSession(null);
+    setSelectedTitle("");
   };
 
   if (isLoading) {
     return (
-      <div className="flex flex-col justify-center items-center h-80">
-        <div className="relative w-16 h-16">
-          <div className="absolute top-0 left-0 w-full h-full border-4 border-blue-200 rounded-full"></div>
-          <div className="absolute top-0 left-0 w-full h-full border-4 border-blue-500 rounded-full border-t-transparent animate-spin"></div>
-        </div>
-        <p className="mt-4 text-gray-600">Loading your study materials...</p>
+      <div className="flex flex-col items-center justify-center min-h-[340px] gap-4">
+        <div className="w-12 h-12 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
+        <p className="text-sm font-semibold text-[#5E6D8C]">
+          Loading your enrolled session materials...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className=" pb-12">
-      
+    <div className="space-y-7 pb-10">
       {/* Header */}
-      <div className="bg-white shadow-sm py-6 px-4 mb-6">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Your Study <span className="text-blue-500">Materials</span>
-          </h2>
-          <p className="text-gray-600 mt-1">
-            Access all materials from your booked study sessions
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p
+            style={{
+              fontFamily: "var(--font-kaushan), var(--font-caveat), cursive",
+            }}
+            className="text-2xl text-honey-500"
+          >
+            Course library
           </p>
+          <h1 className="font-display text-3xl font-extrabold text-[#0C173B] tracking-tight">
+            My Study Materials
+          </h1>
+          <p className="text-sm text-[#5E6D8C] mt-1">
+            Access slides, guides, and Drive resources exclusively for sessions
+            you&apos;ve booked.
+          </p>
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-[#7D89A3] absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search enrolled sessions..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-11 pr-9 py-2.5 rounded-full bg-white border border-[#EAE2D8] text-sm text-[#0C173B] placeholder:text-[#8492AD] focus:outline-none focus:ring-2 focus:ring-royal-500/30"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7D89A3] hover:text-[#0C173B]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4">
-        {/* Sessions Grid */}
-        {filteredSessions.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSessions.map((book, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-md"
-                onMouseEnter={() => setHoveredCard(i)}
-                onMouseLeave={() => setHoveredCard(null)}
-              >
-                <div className="relative">
-                  {/* Status Badge */}
-                  <div className="absolute top-3 right-3">
-                    <div
-                      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        book.status === "Pending" &&
-                        "bg-yellow-100 text-yellow-700"
-                      } ${
-                        book.status === "Approved" &&
-                        "bg-green-100 text-green-700"
-                      } ${
-                        book.status === "Rejected" && "bg-red-100 text-red-700"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full mr-1.5 ${
-                          book.status === "Pending" && "bg-yellow-500"
-                        } ${book.status === "Approved" && "bg-green-500"} ${
-                          book.status === "Rejected" && "bg-red-500"
-                        }`}
-                      ></span>
-                      {book.status}
-                    </div>
-                  </div>
-
-                  {/* Image with Overlay */}
-                  <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={
-                        book.sessionImage ||
-                        "/placeholder.svg?height=192&width=384"
-                      }
-                      alt={book.sessionTitle || "Session"}
-                      className={`w-full h-full object-cover transition-transform duration-500 ${
-                        hoveredCard === i ? "scale-110" : "scale-100"
-                      }`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-
-                    {/* Category Badge */}
-                    <div className="absolute bottom-3 left-3">
-                      <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                        Study Session
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4">
-                  {/* Session Title */}
-                  <h2 className="text-gray-800 font-semibold text-lg mb-2 line-clamp-2">
-                    {book.sessionTitle}
-                  </h2>
-
-                  {/* Session Details */}
-                  <div className="mb-4 text-sm text-gray-600">
-                    {book.tutorName && (
-                      <p className="flex items-center mb-1">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 mr-1 text-gray-500"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                          />
-                        </svg>
-                        Tutor: {book.tutorName}
-                      </p>
-                    )}
-                    {book.classStartTime && (
-                      <p className="flex items-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 mr-1 text-gray-500"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                          />
-                        </svg>
-                        {book.classStartTime}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Action Button */}
-                  <button
-                    onClick={() => handleModalOpen(book.sessionId)}
-                    className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    View Materials
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 mb-4">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-8 w-8 text-blue-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">
-              {searchTerm || activeFilter !== "all"
-                ? "No matching sessions found"
-                : "No booked sessions yet"}
-            </h3>
-            <p className="text-gray-600 mb-6">
-              {searchTerm || activeFilter !== "all"
-                ? "Try adjusting your search terms or filters to see more results."
-                : "Book a study session to access study materials."}
-            </p>
-            <button
-              onClick={() => {
-                setSearchTerm("");
-                setActiveFilter("all");
-              }}
-              className={`inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors ${
-                !(searchTerm || activeFilter !== "all") && "hidden"
-              }`}
+      {/* Enrolled Sessions Grid */}
+      {filteredSessions.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredSessions.map((book) => (
+            <article
+              key={book.sessionId || book._id}
+              className="group bg-white rounded-[28px] border border-[#EAE2D8] shadow-soft hover:shadow-card transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 mr-2"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              <div className="relative h-44 bg-icebg overflow-hidden">
+                <img
+                  src={book.sessionImage || FALLBACK_IMG}
+                  alt={book.sessionTitle || "Study Session"}
+                  onError={(e) => {
+                    e.currentTarget.src = FALLBACK_IMG;
+                  }}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-              </svg>
-              Reset Filters
-            </button>
-          </div>
-        )}
-      </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0C173B]/70 via-transparent to-transparent" />
+                <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-white/95 text-[#0C173B] text-[11px] font-extrabold shadow-sm">
+                  Enrolled
+                </span>
+              </div>
 
-      {/* Material Modal */}
+              <div className="p-5 flex-1 flex flex-col">
+                <h2 className="font-display text-lg font-extrabold text-[#0C173B] line-clamp-2">
+                  {book.sessionTitle}
+                </h2>
+                <div className="mt-3 space-y-1.5 text-xs font-medium text-[#5E6D8C]">
+                  {book.tutorName && (
+                    <p className="flex items-center gap-2">
+                      <User2 className="w-3.5 h-3.5 text-royal-600" />
+                      <span>Mentor: {book.tutorName}</span>
+                    </p>
+                  )}
+                  {book.classStartTime && (
+                    <p className="flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 text-honey-500" />
+                      <span>
+                        {book.classStartTime}
+                        {book.classEndTime ? ` – ${book.classEndTime}` : ""}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleModalOpen(book)}
+                  className="mt-5 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-bold shadow-soft transition-colors"
+                >
+                  <FolderOpen className="w-4 h-4" />
+                  Open Materials
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft py-14 px-6 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-icebg text-royal-600 flex items-center justify-center mx-auto mb-4">
+            <FolderOpen className="w-8 h-8" />
+          </div>
+          <h3 className="font-display text-xl font-extrabold text-[#0C173B]">
+            {searchTerm ? "No matching sessions" : "No study materials yet"}
+          </h3>
+          <p className="text-sm text-[#5E6D8C] mt-2 max-w-md mx-auto">
+            {searchTerm
+              ? `No booked sessions match "${searchTerm}".`
+              : "Materials are unlocked automatically when you book a study session."}
+          </p>
+          {searchTerm ? (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="mt-5 px-5 py-2.5 rounded-full bg-royal-600 text-white text-sm font-bold"
+            >
+              Clear Search
+            </button>
+          ) : (
+            <Link
+              href="/course"
+              className="mt-5 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-bold shadow-soft"
+            >
+              <BookOpen className="w-4 h-4" />
+              Explore Study Sessions
+            </Link>
+          )}
+        </div>
+      )}
+
       <ViewMetarialsModal
         isOpen={isModalOpen}
         onClose={handleModalClose}
         materialData={materialData}
-        selectedSession={selectedSession}
+        isLoading={isMaterialsLoading}
+        sessionTitle={selectedTitle}
       />
     </div>
   );

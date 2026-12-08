@@ -2,67 +2,69 @@
 
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  GraduationCap,
+  Send,
+  Star,
+  User2,
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import useAuth from "../../hook/useAuth";
+
+const FALLBACK_IMG =
+  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80";
 
 const ViewDetails = () => {
   const { user } = useAuth();
   const { id } = useParams();
   const router = useRouter();
-  const [rating, setRating] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data: session, isLoading } = useQuery({
-    queryKey: ["session", id],
+    queryKey: ["bookedDetail", id],
     enabled: !!id,
     queryFn: async () => {
-      const { data } = await axios.get(
-        `/api/booked/${id}`
-      );
+      const { data } = await axios.get(`/api/booked/${id}`);
       return data;
     },
   });
 
   const handleReview = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    const form = e.target;
-    const review = form.review.value;
-
     if (!rating) {
-      toast.error("Please select a rating");
-      setIsSubmitting(false);
+      toast.error("Please select a star rating.");
       return;
     }
+    setIsSubmitting(true);
+    const form = e.target;
+    const review = form.review.value.trim();
 
     const reviewPayload = {
-      studentName: user?.displayName,
+      name: user?.displayName || "Student",
+      studentName: user?.displayName || "Student",
       studentEmail: user?.email,
       sessionId: session.sessionId,
       sessionName: session.sessionTitle,
       review,
       rating,
+      date: new Date().toISOString(),
     };
 
     try {
-      const { data } = await axios.post(
-        "/api/reviews",
-        reviewPayload
-      );
-
+      const { data } = await axios.post("/api/reviews", reviewPayload);
       if (data.insertedId) {
         form.reset();
-        setRating(0);
-        toast.success("Review added successfully!");
-        setTimeout(() => {
-          router.push("/dashboard/viewBooked");
-        }, 1500);
+        toast.success("Thank you! Your review has been published.");
+        setTimeout(() => router.push("/dashboard/viewBooked"), 1000);
       } else {
-        toast.error("Failed to add the review.");
+        toast.error("Could not submit review. Please try again.");
       }
     } catch (error) {
       toast.error("Error submitting review: " + error.message);
@@ -71,265 +73,215 @@ const ViewDetails = () => {
     }
   };
 
-  // Helper function to determine session status
-  const getSessionStatus = () => {
-    if (!session || !session.classStartTime) return { label: "Unknown", color: "gray" };
-    
-    const now = new Date();
-    const startTime = new Date(session.classStartTime);
-    const endTime = new Date(session.classEndTime);
-    
-    if (now < startTime) {
-      return { label: "Upcoming", color: "blue" };
-    } else if (now >= startTime && now <= endTime) {
-      return { label: "In Progress", color: "green" };
-    } else {
-      return { label: "Completed", color: "purple" };
-    }
-  };
-
   if (isLoading) {
     return (
-      <div className="flex flex-col justify-center items-center h-80">
-        <div className="relative w-16 h-16">
-          <div className="absolute top-0 left-0 w-full h-full border-4 border-blue-200 rounded-full"></div>
-          <div className="absolute top-0 left-0 w-full h-full border-4 border-blue-500 rounded-full border-t-transparent animate-spin"></div>
-        </div>
-        <p className="mt-4 text-gray-600">Loading session details...</p>
+      <div className="flex flex-col items-center justify-center min-h-[360px] gap-4">
+        <div className="w-12 h-12 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
+        <p className="text-sm font-semibold text-[#5E6D8C]">
+          Opening your study pass...
+        </p>
       </div>
     );
   }
 
-  const status = getSessionStatus();
+  if (!session) {
+    return (
+      <div className="rounded-[28px] bg-white border border-[#EAE2D8] p-10 text-center">
+        <p className="text-sm font-semibold text-[#5E6D8C]">
+          Booked session not found.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push("/dashboard/viewBooked")}
+          className="mt-4 px-5 py-2.5 rounded-full bg-royal-600 text-white text-sm font-bold"
+        >
+          Back to Booked Sessions
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className=" pb-12">
-            <ToastContainer position="top-right" autoClose={3000} />
-      
-      {/* Header */}
-      <div className="bg-white shadow-sm py-6 px-4 mb-6">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Session <span className="text-blue-500">Details</span>
-          </h2>
-          <p className="text-gray-600 mt-1">
-            View detailed information about your booked session
-          </p>
-        </div>
-      </div>
+    <div className="space-y-6 pb-10">
+      <button
+        type="button"
+        onClick={() => router.push("/dashboard/viewBooked")}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EAE2D8] text-sm font-semibold text-[#0C173B] hover:border-royal-500 hover:text-royal-600 transition-colors shadow-sm"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Study Passes
+      </button>
 
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Session Details Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden lg:w-2/3">
-            {/* Session Image */}
-            <div className="relative w-full h-64 md:h-80 overflow-hidden">
-              <img
-                src={session.sessionImage || "/placeholder.svg?height=320&width=640"}
-                alt={session.sessionTitle || "Session"}
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-              />
-              <div className="absolute top-4 right-4">
-                <span className={`px-3 py-1 rounded-full text-sm font-medium bg-${status.color}-100 text-${status.color}-700`}>
-                  {status.label}
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6">
-              {/* Session Title and Description */}
-              <h1 className="text-2xl font-bold text-gray-800 mb-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Main Session Pass Card */}
+        <div className="lg:col-span-8 rounded-[30px] bg-white border border-[#EAE2D8] shadow-soft overflow-hidden">
+          <div className="relative h-64 sm:h-72 bg-icebg overflow-hidden">
+            <img
+              src={session.sessionImage || FALLBACK_IMG}
+              alt={session.sessionTitle || "Session"}
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_IMG;
+              }}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0C173B]/80 via-[#0C173B]/20 to-transparent" />
+            <div className="absolute bottom-5 left-6 right-6 text-white">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-white text-xs font-extrabold mb-2">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Enrolled Study Pass
+              </span>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
                 {session.sessionTitle}
               </h1>
-              <p className="text-gray-600 mb-6 leading-relaxed">
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-7 space-y-6">
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-[#0C173B] mb-2">
+                Session Overview
+              </h2>
+              <p className="text-sm sm:text-[15px] text-[#475573] leading-relaxed">
                 {session.sessionDescription}
               </p>
+            </div>
 
-              {/* Session Details */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                {/* Student Information */}
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    Student Information
-                  </h3>
-                  <div className="space-y-2">
-                    <p className="text-gray-700">
-                      <span className="font-medium">Name:</span>{" "}
-                      {session.name}
-                    </p>
-                    <p className="text-gray-700">
-                      <span className="font-medium">Email:</span>{" "}
-                      {session.email}
-                    </p>
-                  </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-cream/70 border border-[#EAE2D8] p-4 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#7D89A3] flex items-center gap-1.5">
+                  <User2 className="w-3.5 h-3.5 text-royal-600" />
+                  Student
+                </p>
+                <p className="font-display text-sm font-extrabold text-[#0C173B]">
+                  {session.name || user?.displayName}
+                </p>
+                <p className="text-xs text-[#5E6D8C] truncate">
+                  {session.email}
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-icebg/80 border border-[#DCE8FA] p-4 space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#7D89A3] flex items-center gap-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-royal-600" />
+                  Tutor / Mentor
+                </p>
+                <p className="font-display text-sm font-extrabold text-[#0C173B]">
+                  {session.tutorName || "StudyHive Tutor"}
+                </p>
+                <p className="text-xs text-[#5E6D8C] truncate">
+                  {session.tutorEmail}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#FDF0DC]/50 border border-[#F5E0BD] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#B86A00] flex items-center gap-1.5 mb-3">
+                <Clock className="w-3.5 h-3.5" />
+                Class Schedule
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-white border border-[#EFE4D0] p-3">
+                  <p className="text-[11px] font-semibold text-[#7D89A3]">
+                    Start Time
+                  </p>
+                  <p className="text-sm font-bold text-[#0C173B] mt-0.5">
+                    {session.classStartTime || "Flexible"}
+                  </p>
                 </div>
-
-                {/* Tutor Information */}
-                <div className="bg-gray-50 rounded-lg p-4">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                    Tutor Information
-                  </h3>
-                  <div className="space-y-2">
-                    <p className="text-gray-700">
-                      <span className="font-medium">Name:</span>{" "}
-                      {session.tutorName}
-                    </p>
-                    <p className="text-gray-700">
-                      <span className="font-medium">Email:</span>{" "}
-                      {session.tutorEmail}
-                    </p>
-                  </div>
+                <div className="rounded-xl bg-white border border-[#EFE4D0] p-3">
+                  <p className="text-[11px] font-semibold text-[#7D89A3]">
+                    End Time
+                  </p>
+                  <p className="text-sm font-bold text-[#0C173B] mt-0.5">
+                    {session.classEndTime || "Flexible"}
+                  </p>
                 </div>
-
-                {/* Session Schedule */}
-                <div className="bg-gray-50 rounded-lg p-4 md:col-span-2">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Session Schedule
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-white rounded-lg p-3 border border-gray-100">
-                      <p className="text-xs text-gray-500 mb-1">Start Time</p>
-                      <p className="text-gray-800 font-medium">{session.classStartTime}</p>
-                    </div>
-                    <div className="bg-white rounded-lg p-3 border border-gray-100">
-                      <p className="text-xs text-gray-500 mb-1">End Time</p>
-                      <p className="text-gray-800 font-medium">{session.classEndTime}</p>
-                    </div>
-                    <div className="bg-white rounded-lg p-3 border border-gray-100">
-                      <p className="text-xs text-gray-500 mb-1">Duration</p>
-                      <p className="text-gray-800 font-medium">{session.sessionDuration} hours</p>
-                    </div>
-                  </div>
+                <div className="rounded-xl bg-white border border-[#EFE4D0] p-3">
+                  <p className="text-[11px] font-semibold text-[#7D89A3]">
+                    Duration
+                  </p>
+                  <p className="text-sm font-bold text-[#0C173B] mt-0.5">
+                    {session.sessionDuration
+                      ? `${session.sessionDuration} hours`
+                      : "Self-paced"}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Review Form Card */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 lg:w-1/3 h-fit sticky top-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-2">
-              Your <span className="text-blue-500">Feedback</span>
-            </h2>
-            <p className="text-gray-600 text-sm mb-6">
-              Share your experience and help other students make informed decisions.
-            </p>
+        {/* Review Form Card */}
+        <div className="lg:col-span-4 rounded-[28px] bg-white border border-[#EAE2D8] shadow-soft p-6 sticky top-6">
+          <p
+            style={{
+              fontFamily: "var(--font-kaushan), var(--font-caveat), cursive",
+            }}
+            className="text-xl text-honey-500"
+          >
+            Share your thoughts
+          </p>
+          <h2 className="font-display text-xl font-extrabold text-[#0C173B]">
+            Rate This Session
+          </h2>
+          <p className="text-xs text-[#5E6D8C] mt-1 mb-5">
+            Your review helps fellow students pick the right study sessions.
+          </p>
 
-            <form onSubmit={handleReview} className="space-y-5">
-              {/* Student Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="studentName">
-                  Student Name
-                </label>
-                <input
-                  id="studentName"
-                  type="text"
-                  defaultValue={user?.displayName}
-                  readOnly
-                  className="w-full bg-gray-50 border cursor-not-allowed border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 focus:outline-none"
-                />
+          <form onSubmit={handleReview} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-[#475573] mb-1.5">
+                Rating ({rating}/5)
+              </label>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((starVal) => (
+                  <button
+                    key={starVal}
+                    type="button"
+                    onClick={() => setRating(starVal)}
+                    onMouseEnter={() => setHoverRating(starVal)}
+                    onMouseLeave={() => setHoverRating(0)}
+                    className="p-1 transition-transform hover:scale-110 focus:outline-none"
+                    aria-label={`Rate ${starVal} stars`}
+                  >
+                    <Star
+                      className={`w-7 h-7 ${
+                        (hoverRating || rating) >= starVal
+                          ? "text-honey-500 fill-current"
+                          : "text-[#DFD8CC]"
+                      }`}
+                    />
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Student Email */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="studentEmail">
-                  Student Email
-                </label>
-                <input
-                  id="studentEmail"
-                  type="email"
-                  defaultValue={user?.email}
-                  readOnly
-                  className="w-full bg-gray-50 border cursor-not-allowed border-gray-200 rounded-lg px-4 py-2.5 text-gray-700 focus:outline-none"
-                />
-              </div>
-
-              {/* Rating */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Your Rating
-                </label>
-                <div className="flex items-center">
-                  {[...Array(10)].map((_, index) => {
-                    const ratingValue = index + 1;
-                    return (
-                      <button
-                        type="button"
-                        key={index}
-                        className={`text-2xl focus:outline-none transition-colors ${
-                          (hoverRating || rating) >= ratingValue
-                            ? "text-yellow-400"
-                            : "text-gray-300"
-                        }`}
-                        onClick={() => setRating(ratingValue)}
-                        onMouseEnter={() => setHoverRating(ratingValue)}
-                        onMouseLeave={() => setHoverRating(0)}
-                      >
-                        ★
-                      </button>
-                    );
-                  })}
-                  <span className="ml-2 text-sm text-gray-600">
-                    {rating ? `${rating}/10` : "Select rating"}
-                  </span>
-                  <input
-                    type="hidden"
-                    name="rating"
-                    value={rating}
-                  />
-                </div>
-              </div>
-
-              {/* Review */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="review">
-                  Your Review
-                </label>
-                <textarea
-                  id="review"
-                  name="review"
-                  placeholder="Share your experience with this session..."
-                  className="w-full border border-gray-200 rounded-lg px-4 py-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows="5"
-                  required
-                ></textarea>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={`w-full flex items-center justify-center px-6 py-3 rounded-lg font-medium text-white ${
-                  isSubmitting ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
-                } transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2`}
+            <div>
+              <label
+                htmlFor="review"
+                className="block text-xs font-bold text-[#475573] mb-1.5"
               >
-                {isSubmitting ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    Submit Review
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
+                Your Review
+              </label>
+              <textarea
+                id="review"
+                name="review"
+                rows={4}
+                required
+                placeholder="How was the tutor's explanation and session quality?"
+                className="w-full rounded-2xl bg-cream/60 border border-[#E2DCD2] px-4 py-3 text-sm text-[#0C173B] placeholder:text-[#8492AD] focus:outline-none focus:ring-2 focus:ring-royal-500/30 focus:border-royal-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-11 rounded-full bg-royal-600 hover:bg-royal-700 disabled:bg-royal-400 text-white text-sm font-bold shadow-soft transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <Send className="w-4 h-4" />
+              {isSubmitting ? "Submitting..." : "Publish Review"}
+            </button>
+          </form>
         </div>
       </div>
     </div>

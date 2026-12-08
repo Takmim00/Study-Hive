@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable react/prop-types */
 import {
   Dialog,
   DialogPanel,
@@ -8,43 +7,34 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { Fragment, useState } from "react";
+import { Download, ExternalLink, FolderOpen, X } from "lucide-react";
+import { Fragment } from "react";
+
+const FALLBACK_MAT_IMG =
+  "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80";
 
 const ViewMaterialsModal = ({
   isOpen,
   onClose,
-  materialData,
-  selectedSession,
+  materialData = [],
+  isLoading = false,
+  sessionTitle = "Study Session",
 }) => {
-  const [selectedMaterial, setSelectedMaterial] = useState(null);
-  const [imageLoading, setImageLoading] = useState({});
-
-  if (!isOpen || !selectedSession) return null;
-
-  const handleImageLoad = (index) => {
-    setImageLoading((prev) => ({ ...prev, [index]: false }));
-  };
-
-  const handleImageError = (index) => {
-    setImageLoading((prev) => ({ ...prev, [index]: false }));
-  };
-
   const handleDownload = async (url, filename) => {
+    if (!url) return;
     try {
       const response = await fetch(url);
       const blob = await response.blob();
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = filename || "material-image.jpg";
+      link.download = filename || "study-material.jpg";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(downloadUrl);
-    } catch (error) {
-      console.error("Download failed:", error);
-      // Fallback to direct link
-      window.open(url, "_blank");
+    } catch {
+      window.open(url, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -53,292 +43,146 @@ const ViewMaterialsModal = ({
       <Dialog as="div" className="relative z-50" onClose={onClose}>
         <TransitionChild
           as={Fragment}
-          enter="ease-out duration-300"
+          enter="ease-out duration-250"
           enterFrom="opacity-0"
           enterTo="opacity-100"
           leave="ease-in duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-[#041046]/65 backdrop-blur-sm" />
         </TransitionChild>
 
         <div className="fixed inset-0 overflow-y-auto">
           <div className="flex min-h-full items-center justify-center p-4">
             <TransitionChild
               as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-95"
-              enterTo="opacity-100 scale-100"
+              enter="ease-out duration-250"
+              enterFrom="opacity-0 scale-95 translate-y-3"
+              enterTo="opacity-100 scale-100 translate-y-0"
               leave="ease-in duration-200"
               leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-95"
+              leaveTo="opacity-0 scale-95 translate-y-3"
             >
-              <DialogPanel className="w-full max-w-6xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all">
+              <DialogPanel className="w-full max-w-4xl transform overflow-hidden rounded-[30px] bg-[#FDFBF9] border border-[#EAE2D8] shadow-2xl transition-all">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-6 py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="bg-white bg-opacity-20 rounded-full p-2 mr-3">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                      </div>
-                      <div>
-                        <DialogTitle
-                          as="h3"
-                          className="text-xl font-semibold text-white"
-                        >
-                          Study Session Materials
-                        </DialogTitle>
-                        <p className="text-blue-100 text-sm">
-                          {materialData.length}{" "}
-                          {materialData.length === 1 ? "material" : "materials"}{" "}
-                          available
-                        </p>
-                      </div>
+                <div className="bg-gradient-to-r from-[#0842B4] via-[#063192] to-[#0C173B] px-6 py-5 flex items-center justify-between gap-4 text-white">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                      <FolderOpen className="w-5 h-5 text-[#FDE68A]" />
                     </div>
-                    <button
-                      onClick={onClose}
-                      className="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-2 transition-colors"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
+                    <div className="min-w-0">
+                      <DialogTitle className="font-display text-lg sm:text-xl font-extrabold truncate">
+                        {sessionTitle} — Materials
+                      </DialogTitle>
+                      <p className="text-xs text-white/75">
+                        {materialData.length}{" "}
+                        {materialData.length === 1 ? "resource" : "resources"}{" "}
+                        shared by your tutor
+                      </p>
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close modal"
+                    className="p-2 rounded-full bg-white/15 hover:bg-white/25 transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
 
-                {/* Content */}
-                <div className="p-6">
-                  {materialData.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {materialData.map((data, i) => (
+                {/* Body */}
+                <div className="p-6 max-h-[70vh] overflow-y-auto">
+                  {isLoading ? (
+                    <div className="py-12 flex justify-center">
+                      <div className="w-10 h-10 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
+                    </div>
+                  ) : materialData.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      {materialData.map((item, i) => (
                         <div
-                          key={i}
-                          className="bg-gray-50 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group"
+                          key={item._id || i}
+                          className="rounded-2xl bg-white border border-[#EAE2D8] overflow-hidden shadow-soft flex flex-col"
                         >
-                          {/* Material Image */}
-                          <div className="relative h-48 overflow-hidden">
-                            {imageLoading[i] !== false && (
-                              <div className="absolute inset-0 bg-gray-200 animate-pulse flex items-center justify-center">
-                                <svg
-                                  className="w-8 h-8 text-gray-400"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                                  />
-                                </svg>
-                              </div>
-                            )}
+                          <div className="relative h-40 bg-icebg overflow-hidden">
                             <img
-                              src={
-                                data.materialImage ||
-                                "/placeholder.svg?height=192&width=384"
-                              }
-                              alt={`Study Material ${i + 1}`}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
-                              onLoad={() => handleImageLoad(i)}
-                              onError={() => handleImageError(i)}
-                              
+                              src={item.materialImage || FALLBACK_MAT_IMG}
+                              alt={item.title || `Material ${i + 1}`}
+                              onError={(e) => {
+                                e.currentTarget.src = FALLBACK_MAT_IMG;
+                              }}
+                              className="w-full h-full object-cover"
                             />
-
-                            {/* Material Number Badge */}
-                            <div className="absolute top-3 left-3">
-                              <span className="bg-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium">
-                                #{i + 1}
-                              </span>
-                            </div>
+                            <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#0C173B]/85 text-white text-[11px] font-bold">
+                              Resource #{i + 1}
+                            </span>
                           </div>
-
-                          {/* Material Details */}
-                          <div className="p-4">
-                            <h4 className="text-lg font-semibold text-gray-800 mb-3">
-                              Material {i + 1}
-                            </h4>
-
-                            <div className="space-y-2 mb-4">
-                              <div className="flex items-center text-sm text-gray-600">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-4 w-4 mr-2 text-gray-500"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
-                                  />
-                                </svg>
-                                <span className="font-medium">ID:</span>
-                                <span className="ml-1 font-mono text-xs bg-gray-100 px-2 py-1 rounded">
-                                  {data?.sessionId?.slice(-8) || "N/A"}
-                                </span>
-                              </div>
-
-                              {data?.googleDriveLink && (
-                                <div className="flex items-center text-sm text-gray-600">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 mr-2 text-gray-500"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
-                                    />
-                                  </svg>
-                                  <span className="font-medium">
-                                    Drive Link:
-                                  </span>
-                                  <a
-                                    href={data.googleDriveLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="ml-1 text-blue-600 hover:text-blue-800 hover:underline flex items-center"
-                                  >
-                                    Open
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-3 w-3 ml-1"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                                      />
-                                    </svg>
-                                  </a>
-                                </div>
+                          <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                              <h4 className="font-display text-base font-extrabold text-[#0C173B]">
+                                {item.title || `Study Material #${i + 1}`}
+                              </h4>
+                              {item.tutorEmail && (
+                                <p className="text-xs text-[#6B7A99] mt-0.5 truncate">
+                                  Shared by {item.tutorEmail}
+                                </p>
                               )}
                             </div>
 
-                            {/* Action Buttons */}
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() =>
-                                  handleDownload(
-                                    data.materialImage,
-                                    `material-${i + 1}.jpg`
-                                  )
-                                }
-                                className="flex-1 flex items-center justify-center bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-4 w-4 mr-1"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
+                            <div className="flex items-center gap-2 pt-2">
+                              {item.googleDriveLink && (
+                                <a
+                                  href={item.googleDriveLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold transition-colors"
                                 >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                  />
-                                </svg>
-                                Download
-                              </button>
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  Open Drive
+                                </a>
+                              )}
+                              {item.materialImage && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDownload(
+                                      item.materialImage,
+                                      `studyhive-material-${i + 1}.jpg`
+                                    )
+                                  }
+                                  className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-cream border border-[#EAE2D8] hover:border-royal-500 text-[#0C173B] text-xs font-bold transition-colors"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  Save
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-12">
-                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-8 w-8 text-gray-400"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                          />
-                        </svg>
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                        No Materials Available
+                    <div className="py-12 text-center">
+                      <FolderOpen className="w-10 h-10 text-[#9AA6BF] mx-auto mb-3" />
+                      <h3 className="font-display text-lg font-extrabold text-[#0C173B]">
+                        No materials uploaded yet
                       </h3>
-                      <p className="text-gray-600">
-                        This session doesn't have any study materials uploaded
-                        yet.
+                      <p className="text-sm text-[#5E6D8C] mt-1">
+                        Your tutor hasn&apos;t uploaded study resources for this
+                        session yet.
                       </p>
                     </div>
                   )}
                 </div>
 
                 {/* Footer */}
-                <div className="bg-gray-50 px-6 py-4 flex justify-between items-center">
-                  <div className="text-sm text-gray-600">
-                    Session ID:{" "}
-                    <span className="font-mono bg-gray-100 px-2 py-1 rounded">
-                      {selectedSession}
-                    </span>
-                  </div>
+                <div className="px-6 py-4 bg-white border-t border-[#EFE9DF] flex justify-end">
                   <button
+                    type="button"
                     onClick={onClose}
-                    className="flex items-center bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
+                    className="px-5 py-2 rounded-full bg-[#0C173B] hover:bg-[#192854] text-white text-xs font-bold transition-colors"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 mr-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
                     Close
                   </button>
                 </div>
@@ -346,74 +190,6 @@ const ViewMaterialsModal = ({
             </TransitionChild>
           </div>
         </div>
-
-        {/* Image Preview Modal */}
-        {selectedMaterial && (
-          <Transition appear show={!!selectedMaterial} as={Fragment}>
-            <Dialog
-              as="div"
-              className="relative z-60"
-              onClose={() => setSelectedMaterial(null)}
-            >
-              <TransitionChild
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0"
-                enterTo="opacity-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100"
-                leaveTo="opacity-0"
-              >
-                <div className="fixed inset-0 bg-black bg-opacity-75" />
-              </TransitionChild>
-
-              <div className="fixed inset-0 overflow-y-auto">
-                <div className="flex min-h-full items-center justify-center p-4">
-                  <TransitionChild
-                    as={Fragment}
-                    enter="ease-out duration-300"
-                    enterFrom="opacity-0 scale-95"
-                    enterTo="opacity-100 scale-100"
-                    leave="ease-in duration-200"
-                    leaveFrom="opacity-100 scale-100"
-                    leaveTo="opacity-0 scale-95"
-                  >
-                    <DialogPanel className="relative max-w-4xl max-h-[90vh] overflow-hidden rounded-lg bg-white shadow-xl">
-                      <div className="absolute top-4 right-4 z-10">
-                        <button
-                          onClick={() => setSelectedMaterial(null)}
-                          className="bg-black bg-opacity-50 hover:bg-opacity-70 text-white rounded-full p-2 transition-colors"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                      <img
-                        src={
-                          selectedMaterial.materialImage || "/placeholder.svg"
-                        }
-                        alt="Material Preview"
-                        className="w-full h-auto max-h-[90vh] object-contain"
-                      />
-                    </DialogPanel>
-                  </TransitionChild>
-                </div>
-              </div>
-            </Dialog>
-          </Transition>
-        )}
       </Dialog>
     </Transition>
   );

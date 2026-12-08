@@ -1,246 +1,204 @@
-"use client"
+"use client";
 
-import { useState, useRef, useEffect } from "react"
-import { FiUploadCloud, FiX, FiImage, FiLink, FiInfo } from "react-icons/fi"
-import { toast } from "react-toastify"
-import useAxiosPublic from "../hook/useAxiosPublic"
-import useAxiosSecure from "../hook/useAxiosSecure"
+import { CloudUpload, Image as ImageIcon, Link2, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { toast } from "react-toastify";
+import useAxiosPublic from "../hook/useAxiosPublic";
+import useAxiosSecure from "../hook/useAxiosSecure";
 
-const image_hosting_key = process.env.NEXT_PUBLIC_IMAGE_API
-const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`
+const image_hosting_key = process.env.NEXT_PUBLIC_IMAGE_API;
+const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
+const DEFAULT_MATERIAL_COVER =
+  "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80";
 
 const UploadMetarialModal = ({ isOpen, onClose, onSubmit, tutor }) => {
-  const axiosPublic = useAxiosPublic()
-  const axiosSecure = useAxiosSecure()
-  const [materialImage, setMaterialImage] = useState(null)
-  const [googleDriveLink, setGoogleDriveLink] = useState("")
-  const [previewImage, setPreviewImage] = useState(null)
-  const [isUploading, setIsUploading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState(0)
-  const [dragActive, setDragActive] = useState(false)
-  const [modalVisible, setModalVisible] = useState(false)
+  const axiosPublic = useAxiosPublic();
+  const axiosSecure = useAxiosSecure();
+  const [title, setTitle] = useState("");
+  const [materialImage, setMaterialImage] = useState(null);
+  const [imageUrlInput, setImageUrlInput] = useState("");
+  const [googleDriveLink, setGoogleDriveLink] = useState("");
+  const [previewImage, setPreviewImage] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
 
-  const fileInputRef = useRef(null)
-
-  // Handle modal visibility with CSS transitions
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden"
-      // Small delay to ensure CSS transition works properly
-      setTimeout(() => setModalVisible(true), 10)
-    } else {
-      setModalVisible(false)
-      // Wait for the transition to complete before removing from DOM
-      setTimeout(() => {
-        document.body.style.overflow = ""
-      }, 300)
-    }
-  }, [isOpen])
-
-  const handleDrag = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true)
-    } else if (e.type === "dragleave") {
-      setDragActive(false)
-    }
-  }
-
-  const handleDrop = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragActive(false)
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileChange(e.dataTransfer.files[0])
-    }
-  }
+  if (!isOpen || !tutor) return null;
 
   const handleFileChange = (file) => {
-    if (!file) return
-    setMaterialImage(file)
+    if (!file) return;
+    setMaterialImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setPreviewImage(reader.result);
+    reader.readAsDataURL(file);
+  };
 
-    // Create preview for images
-    const reader = new FileReader()
-    reader.onloadend = () => {
-      setPreviewImage(reader.result)
-    }
-    reader.readAsDataURL(file)
-  }
-
-  const handleInputFileChange = (e) => {
-    const file = e.target.files[0]
-    if (file) {
-      handleFileChange(file)
-    }
-  }
+  const resetForm = () => {
+    setTitle("");
+    setMaterialImage(null);
+    setImageUrlInput("");
+    setGoogleDriveLink("");
+    setPreviewImage(null);
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-
-    if (!materialImage && !googleDriveLink) {
-      toast.error("Please upload an image or provide a Google Drive link")
-      return
+    e.preventDefault();
+    if (!googleDriveLink.trim() && !materialImage && !imageUrlInput.trim()) {
+      toast.error("Please provide a Google Drive link or a cover image.");
+      return;
     }
 
-    setIsUploading(true)
-    setUploadProgress(10)
-
+    setIsUploading(true);
     try {
-      // Simulate progress
-      const progressInterval = setInterval(() => {
-        setUploadProgress((prev) => {
-          if (prev >= 90) {
-            clearInterval(progressInterval)
-            return prev
-          }
-          return prev + 10
-        })
-      }, 300)
+      let materialImageUrl = imageUrlInput.trim() || DEFAULT_MATERIAL_COVER;
 
-      // Upload material image to imgbb
-      let materialImageUrl = ""
-      if (materialImage) {
-        const imageFile = new FormData()
-        imageFile.append("image", materialImage)
-
-        try {
-          setUploadProgress(30)
-          const imageRes = await axiosPublic.post(image_hosting_api, imageFile, {
-            headers: { "Content-Type": "multipart/form-data" },
-          })
-
-          setUploadProgress(70)
-          if (imageRes.data.success) {
-            materialImageUrl = imageRes.data.data.display_url
-          } else {
-            throw new Error("Image upload failed")
-          }
-        } catch (err) {
-          toast.error("Image upload failed!")
-          setIsUploading(false)
-          clearInterval(progressInterval)
-          return
+      if (materialImage && image_hosting_key) {
+        const imageFile = new FormData();
+        imageFile.append("image", materialImage);
+        const imageRes = await axiosPublic.post(image_hosting_api, imageFile, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        if (imageRes.data?.success) {
+          materialImageUrl = imageRes.data.data.display_url;
         }
       }
 
-      setUploadProgress(80)
       const materialData = {
+        title: title.trim() || `${tutor.sessionTitle} Study Pack`,
         sessionId: tutor._id,
         sessionTitle: tutor.sessionTitle,
+        email: tutor.email,
         tutorEmail: tutor.email,
         materialImage: materialImageUrl,
-        googleDriveLink,
-      }
+        googleDriveLink: googleDriveLink.trim(),
+        createdAt: new Date().toISOString(),
+      };
 
-      // Send data to server
-      const res = await axiosSecure.post("/api/metarial", materialData)
-
-      setUploadProgress(100)
-      if (res.data.insertedId) {
-        toast.success("Material uploaded successfully!")
-        onSubmit(materialData)
-        resetForm()
-        onClose()
+      // axiosSecure already uses baseURL: "/api"
+      const res = await axiosSecure.post("/metarial", materialData);
+      if (res.data?.insertedId) {
+        toast.success("Study material uploaded successfully!");
+        onSubmit?.(materialData);
+        resetForm();
+        onClose();
+      } else {
+        toast.error("Could not save material. Please try again.");
       }
     } catch (error) {
-      toast.error(error.message || "Failed to upload material")
+      toast.error(error?.message || "Failed to upload material.");
     } finally {
-      setIsUploading(false)
+      setIsUploading(false);
     }
-  }
-
-  const resetForm = () => {
-    setMaterialImage(null)
-    setGoogleDriveLink("")
-    setPreviewImage(null)
-    setUploadProgress(0)
-  }
-
-  if (!isOpen) return null
+  };
 
   return (
-    <div className="fixed inset-0 bg-gray-800 bg-opacity-50 flex justify-center items-center z-50 transition-opacity duration-300">
-      <div
-        className={`bg-white rounded-lg shadow-lg relative max-w-md w-full mx-4 transition-all duration-300 transform ${
-          modalVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
-        }`}
-      >
+    <div className="fixed inset-0 bg-[#041046]/65 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+      <div className="bg-[#FDFBF9] border border-[#EAE2D8] rounded-[28px] shadow-2xl relative max-w-lg w-full overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-gray-200">
+        <div className="bg-gradient-to-r from-[#0842B4] to-[#0C173B] px-6 py-5 text-white flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold text-[#FDE68A] uppercase tracking-wider">
+              Tutor Resource Studio
+            </p>
+            <h3 className="font-display text-xl font-extrabold mt-0.5">
+              Upload Study Material
+            </h3>
+          </div>
           <button
-            className="absolute top-3 right-3 text-gray-500 border-2 rounded-full w-8 h-8 flex items-center justify-center hover:text-red-500 hover:bg-red-50 transition-colors bg-red-100"
+            type="button"
             onClick={onClose}
+            aria-label="Close modal"
+            className="p-2 rounded-full bg-white/15 hover:bg-white/25 transition-colors"
           >
-            <FiX className="text-xl" />
+            <X className="w-5 h-5" />
           </button>
-          <h3 className="text-center text-xl font-semibold text-gray-800">Upload Your Material</h3>
         </div>
 
-        {/* Session Info */}
-        {tutor && (
-          <div className="px-6 py-4 bg-blue-50 border-b border-blue-100">
-            <div className="flex items-center mb-2">
-              <FiInfo className="text-blue-500 mr-2" />
-              <h4 className="font-medium text-blue-700">Session Information</h4>
-            </div>
-            <div className="grid grid-cols-1 gap-1 text-sm text-gray-600">
-              <p>
-                <span className="font-bold">Session Name:</span>{" "}
-                <span className="text-gray-700">{tutor?.sessionTitle}</span>
-              </p>
-              <p>
-                <span className="font-bold">Session ID:</span>{" "}
-                <span className="text-gray-500 text-xs">{tutor._id}</span>
-              </p>
-              <p>
-                <span className="font-bold">Tutor Email:</span> <span className="text-gray-700">{tutor.email}</span>
-              </p>
-            </div>
-          </div>
-        )}
+        {/* Session Info Pill */}
+        <div className="px-6 py-3.5 bg-icebg border-b border-[#DCE8FA] text-xs text-[#3A4664] flex items-center justify-between gap-2">
+          <span className="font-bold text-[#0C173B] truncate">
+            Session: {tutor.sessionTitle}
+          </span>
+          <span className="font-mono text-[11px] text-[#6B7A99] shrink-0">
+            {tutor.email}
+          </span>
+        </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6">
-          <div className="mb-5">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Material Image:</label>
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-[#475573] mb-1.5">
+              Material Title
+            </label>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Week 1 Lecture Slides & Practice Sheet"
+              className="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#E2DCD2] text-sm text-[#0C173B] focus:outline-none focus:ring-2 focus:ring-royal-500/30 focus:border-royal-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#475573] mb-1.5">
+              Google Drive / Resource Link
+            </label>
+            <div className="relative">
+              <Link2 className="w-4 h-4 text-[#7D89A3] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="url"
+                required
+                placeholder="https://drive.google.com/file/d/..."
+                value={googleDriveLink}
+                onChange={(e) => setGoogleDriveLink(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#E2DCD2] text-sm text-[#0C173B] focus:outline-none focus:ring-2 focus:ring-royal-500/30 focus:border-royal-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#475573] mb-1.5">
+              Cover Image URL (Optional) or Upload File
+            </label>
+            <input
+              type="url"
+              placeholder="https://images.unsplash.com/..."
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              className="w-full px-4 py-2 rounded-2xl bg-white border border-[#E2DCD2] text-sm text-[#0C173B] mb-2.5 focus:outline-none focus:ring-2 focus:ring-royal-500/30"
+            />
             <div
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-              className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
-                dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-blue-400"
-              }`}
               onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-[#DFD8CC] hover:border-royal-500 rounded-2xl p-4 text-center cursor-pointer bg-white transition-colors"
             >
               {previewImage ? (
-                <div className="flex flex-col items-center">
+                <div className="flex items-center gap-3 justify-center">
                   <img
-                    src={previewImage || "/placeholder.svg"}
+                    src={previewImage}
                     alt="Preview"
-                    className="w-32 h-32 object-cover rounded-lg mb-3"
+                    className="w-14 h-14 rounded-xl object-cover"
                   />
-                  <p className="text-sm font-medium text-gray-900">{materialImage.name}</p>
-                  <p className="text-xs text-gray-500 mt-1">{(materialImage.size / 1024).toFixed(1)} KB</p>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setMaterialImage(null)
-                      setPreviewImage(null)
-                    }}
-                    className="mt-2 text-xs text-red-500 hover:text-red-700"
-                  >
-                    Remove image
-                  </button>
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-[#0C173B] truncate max-w-[180px]">
+                      {materialImage?.name}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMaterialImage(null);
+                        setPreviewImage(null);
+                      }}
+                      className="text-[11px] font-bold text-red-600 hover:underline mt-0.5"
+                    >
+                      Remove file
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center">
-                  <FiImage className="w-10 h-10 text-gray-400 mb-2" />
-                  <p className="text-sm font-medium text-gray-700">Drag and drop your image here, or click to browse</p>
-                  <p className="text-xs text-gray-500 mt-1">Supports JPG, PNG, GIF (Max 5MB)</p>
+                <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#5E6D8C]">
+                  <ImageIcon className="w-4 h-4 text-royal-600" />
+                  <span>Click to upload preview image (optional)</span>
                 </div>
               )}
               <input
@@ -248,58 +206,23 @@ const UploadMetarialModal = ({ isOpen, onClose, onSubmit, tutor }) => {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={handleInputFileChange}
+                onChange={(e) => handleFileChange(e.target.files?.[0])}
               />
             </div>
           </div>
 
-          <div className="mb-5">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Material Google Drive Link:</label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FiLink className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="url"
-                placeholder="https://drive.google.com/file/d/..."
-                value={googleDriveLink}
-                onChange={(e) => setGoogleDriveLink(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <p className="mt-1 text-xs text-gray-500">Make sure your Google Drive link is publicly accessible</p>
-          </div>
-
-          {isUploading && (
-            <div className="mb-5">
-              <div className="flex justify-between text-xs text-gray-600 mb-1">
-                <span>Uploading...</span>
-                <span>{uploadProgress}%</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${uploadProgress}%` }}
-                ></div>
-              </div>
-            </div>
-          )}
-
-          {/* Submit Button */}
           <button
             type="submit"
-            disabled={isUploading || (!materialImage && !googleDriveLink)}
-            className={`w-full py-3 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors flex items-center justify-center gap-2 ${
-              (isUploading || (!materialImage && !googleDriveLink)) && "opacity-50 cursor-not-allowed"
-            }`}
+            disabled={isUploading}
+            className="w-full h-11 rounded-full bg-royal-600 hover:bg-royal-700 disabled:bg-royal-400 text-white text-sm font-bold shadow-soft transition-colors inline-flex items-center justify-center gap-2"
           >
-            <FiUploadCloud className="w-5 h-5" />
-            {isUploading ? "Uploading..." : "Upload Material"}
+            <CloudUpload className="w-4 h-4" />
+            {isUploading ? "Uploading..." : "Publish Material"}
           </button>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default UploadMetarialModal
+export default UploadMetarialModal;
