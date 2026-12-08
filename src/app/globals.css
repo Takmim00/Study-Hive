@@ -61,6 +61,12 @@
   padding: 12px !important;
 }
 
+.Toastify__toast-container--top-right,
+.Toastify__toast-container--top-center,
+.Toastify__toast-container--top-left {
+  top: 84px !important;
+}
+
 .Toastify__toast.studyhive-toast {
   background: #fdfbf9 !important;
   color: #0c173b !important;
