@@ -2,6 +2,8 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import RiveOwlMascot from "../components/RiveOwlMascot";
 
 const OpenBookMedallion = () => (
   <div className="relative flex items-center justify-center">
@@ -126,6 +128,9 @@ const pillars = [
 ];
 
 const WhyChooseUsSection = () => {
+  const [hoveredNote, setHoveredNote] = useState(null); // "left" | "right" | null
+  const [ctaHovered, setCtaHovered] = useState(false);
+
   return (
     <section
       id="why-studyhive"
@@ -319,6 +324,8 @@ const WhyChooseUsSection = () => {
         <div className="mt-12">
           <Link
             href="/course"
+            onMouseEnter={() => setCtaHovered(true)}
+            onMouseLeave={() => setCtaHovered(false)}
             className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-b from-[#FFD452] via-[#FFB91D] to-[#F79A06] hover:from-[#FFDC6B] hover:to-[#FBA414] text-[#0C173B] font-bold text-[15px] transition-all shadow-[0_14px_30px_-8px_rgba(247,152,6,0.55),inset_0_1px_0_rgba(255,255,255,0.65)]"
           >
             Explore Study Sessions
@@ -329,7 +336,11 @@ const WhyChooseUsSection = () => {
         {/* Bottom Centerpiece: Taped Sticky Notes + Curved Dashed Arrows + Chalkboard Owl Mascot */}
         <div className="mt-14 sm:mt-16 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-4 max-w-5xl mx-auto">
           {/* Left Tilted Sticky Note with Masking Tape */}
-          <div className="relative w-60 sm:w-64 bg-[#FAF5EB] text-[#0E2A6E] px-6 pt-7 pb-6 rounded-[4px] shadow-[0_18px_36px_-10px_rgba(2,14,54,0.45)] -rotate-6 hover:-rotate-2 transition-transform duration-300 text-center">
+          <div
+            onMouseEnter={() => setHoveredNote("left")}
+            onMouseLeave={() => setHoveredNote(null)}
+            className="relative w-60 sm:w-64 bg-[#FAF5EB] text-[#0E2A6E] px-6 pt-7 pb-6 rounded-[4px] shadow-[0_18px_36px_-10px_rgba(2,14,54,0.45)] -rotate-6 hover:-rotate-2 transition-transform duration-300 text-center cursor-pointer"
+          >
             {/* Translucent Masking Tape */}
             <div
               aria-hidden="true"
@@ -419,12 +430,13 @@ const WhyChooseUsSection = () => {
               <div className="absolute -bottom-1.5 -left-2 -right-2 h-3 rounded-full bg-gradient-to-b from-[#DF9747] to-[#9E5718] shadow-md" />
             </div>
 
-            {/* StudyHive Owl Mascot standing in front of chalkboard */}
-            <div className="relative z-10 -mt-[142px] sm:-mt-[154px]">
-              <img
-                src="/images/owl-mascot.png"
-                alt="StudyHive owl mascot teaching at the chalkboard"
-                className="w-[152px] sm:w-[168px] h-auto object-contain drop-shadow-[0_14px_20px_rgba(2,14,54,0.45)] select-none animate-float-slow"
+            {/* Rive-style Rigged Teacher Owl Mascot standing in front of chalkboard */}
+            <div className="relative z-10 -mt-[146px] sm:-mt-[158px]">
+              <RiveOwlMascot
+                variant="teacher"
+                lookDirection={hoveredNote}
+                excited={ctaHovered}
+                className="w-[158px] sm:w-[174px] h-auto drop-shadow-[0_16px_22px_rgba(2,14,54,0.48)]"
               />
             </div>
           </div>
@@ -453,7 +465,11 @@ const WhyChooseUsSection = () => {
           </svg>
 
           {/* Right Tilted Sticky Note with Masking Tape */}
-          <div className="relative w-60 sm:w-64 bg-[#FAF5EB] text-[#0E2A6E] px-6 pt-7 pb-6 rounded-[4px] shadow-[0_18px_36px_-10px_rgba(2,14,54,0.45)] rotate-6 hover:rotate-2 transition-transform duration-300 text-center">
+          <div
+            onMouseEnter={() => setHoveredNote("right")}
+            onMouseLeave={() => setHoveredNote(null)}
+            className="relative w-60 sm:w-64 bg-[#FAF5EB] text-[#0E2A6E] px-6 pt-7 pb-6 rounded-[4px] shadow-[0_18px_36px_-10px_rgba(2,14,54,0.45)] rotate-6 hover:rotate-2 transition-transform duration-300 text-center cursor-pointer"
+          >
             {/* Translucent Masking Tape */}
             <div
               aria-hidden="true"

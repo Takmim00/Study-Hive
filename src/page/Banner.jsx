@@ -2,8 +2,11 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import RiveOwlMascot from "../components/RiveOwlMascot";
 
 const Banner = () => {
+  const [ctaHovered, setCtaHovered] = useState(false);
   return (
     <section className="relative bg-gradient-to-b from-[#FBF7F4] via-[#FBF7F4] via-[72%] to-[#F7EEDF] overflow-hidden pt-4 pb-10 lg:pt-6 lg:pb-12">
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
@@ -76,6 +79,8 @@ const Banner = () => {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/course"
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
                 className="inline-flex items-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-[15px] sm:text-[15.5px] font-semibold transition-all shadow-[0_10px_24px_-8px_rgba(2,44,224,0.45)]"
               >
                 Explore Study Sessions
@@ -83,6 +88,8 @@ const Banner = () => {
               </Link>
               <Link
                 href="/tutor"
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
                 className="inline-flex items-center justify-center px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-transparent hover:bg-royal-600/5 border-[1.5px] border-royal-600 text-royal-600 text-[15px] sm:text-[15.5px] font-semibold transition-colors"
               >
                 Browse Tutors
@@ -211,12 +218,12 @@ const Banner = () => {
                   </p>
                 </div>
 
-                {/* Right Generated Cartoon Owl Mascot popping over top-right edge */}
+                {/* Right Rive-style Rigged Owl Mascot popping over top-right edge */}
                 <div className="hidden sm:block relative shrink-0 -mt-14 -mb-3 -mr-2">
-                  <img
-                    src="/images/owl-mascot.png"
-                    alt="StudyHive owl mascot wearing a graduation cap"
-                    className="w-[108px] lg:w-[118px] h-auto object-contain select-none pointer-events-none animate-float-slow"
+                  <RiveOwlMascot
+                    variant="hero"
+                    excited={ctaHovered}
+                    className="w-[114px] lg:w-[124px] h-auto drop-shadow-[0_14px_20px_rgba(12,23,59,0.2)]"
                   />
                 </div>
               </div>
