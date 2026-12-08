@@ -1,49 +1,121 @@
 "use client";
 
+import {
+  BookOpen,
+  FilePlus2,
+  FolderOpen,
+  Home,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  Menu,
+  NotebookPen,
+  PlusCircle,
+  Upload,
+  UserCircle2,
+  Users,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AiFillHome } from "react-icons/ai";
-import { FaBars, FaBook, FaList, FaUsers } from "react-icons/fa6";
-import { GrLogout } from "react-icons/gr";
-import { ImProfile } from "react-icons/im";
-import {
-  MdDarkMode,
-  MdOutlineLightMode,
-  MdSpaceDashboard,
-} from "react-icons/md";
-import logo from "../assets/studyHive.png";
+import { useState } from "react";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
 
+const navSections = {
+  admin: [
+    {
+      to: "/dashboard/adminDashboard",
+      icon: LayoutDashboard,
+      label: "Overview",
+    },
+    {
+      to: "/dashboard/viewUsers",
+      icon: Users,
+      label: "All Users",
+    },
+    {
+      to: "/dashboard/viewAllSessions",
+      icon: ListChecks,
+      label: "All Study Sessions",
+    },
+    {
+      to: "/dashboard/viewAllMaterials",
+      icon: FolderOpen,
+      label: "All Materials",
+    },
+  ],
+  tutor: [
+    {
+      to: "/dashboard/tutorDashboard",
+      icon: LayoutDashboard,
+      label: "Overview",
+    },
+    {
+      to: "/dashboard/createStudy",
+      icon: PlusCircle,
+      label: "Create Session",
+    },
+    {
+      to: "/dashboard/viewSession",
+      icon: ListChecks,
+      label: "My Study Sessions",
+    },
+    {
+      to: "/dashboard/uploadMaterial",
+      icon: Upload,
+      label: "Upload Materials",
+    },
+    {
+      to: "/dashboard/viewMaterials",
+      icon: FolderOpen,
+      label: "My Materials",
+    },
+  ],
+  student: [
+    {
+      to: "/dashboard/studentDashboard",
+      icon: LayoutDashboard,
+      label: "Overview",
+    },
+    {
+      to: "/dashboard/viewBooked",
+      icon: BookOpen,
+      label: "Booked Sessions",
+    },
+    {
+      to: "/dashboard/createNote",
+      icon: FilePlus2,
+      label: "Create Note",
+    },
+    {
+      to: "/dashboard/manageNotes",
+      icon: NotebookPen,
+      label: "Personal Notes",
+    },
+    {
+      to: "/dashboard/studyMetarials",
+      icon: FolderOpen,
+      label: "Study Materials",
+    },
+  ],
+  common: [
+    { to: "/dashboard/profile", icon: UserCircle2, label: "My Profile" },
+    { to: "/", icon: Home, label: "Back to Home" },
+  ],
+};
+
 const Dashboard = ({ children }) => {
-  const { logOut } = useAuth();
+  const { user, logOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [role, isLoading] = useRole();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState("light");
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      setTheme(savedTheme);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.body.className = theme === "dark" ? "dark-theme" : "light-theme";
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
-  };
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-40">
-        <div className="loading loading-spinner loading-lg text-blue-500"></div>
+      <div className="min-h-screen bg-cream flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
       </div>
     );
   }
@@ -56,278 +128,186 @@ const Dashboard = ({ children }) => {
       .catch((err) => console.error(err));
   };
 
-  const navSections = {
-    admin: [
-      {
-        to: "/dashboard/adminDashboard",
-        icon: <MdSpaceDashboard />,
-        label: "Dashboard",
-      },
-      {
-        to: "/dashboard/viewUsers",
-        icon: <FaUsers />,
-        label: "View All Users",
-      },
-      {
-        to: "/dashboard/viewAllSessions",
-        icon: <FaList />,
-        label: "View All Study Sessions",
-      },
-      {
-        to: "/dashboard/viewAllMaterials",
-        icon: <FaBook />,
-        label: "View All Materials",
-      },
-    ],
-    tutor: [
-      {
-        to: "/dashboard/tutorDashboard",
-        icon: <MdSpaceDashboard />,
-        label: "Dashboard",
-      },
-      {
-        to: "/dashboard/createStudy",
-        icon: <FaBook />,
-        label: "Create Study Session",
-      },
-      {
-        to: "/dashboard/viewSession",
-        icon: <FaList />,
-        label: "View My Study Sessions",
-      },
-      {
-        to: "/dashboard/uploadMaterial",
-        icon: <FaBook />,
-        label: "Upload Materials",
-      },
-      {
-        to: "/dashboard/viewMaterials",
-        icon: <FaList />,
-        label: "View All Materials",
-      },
-    ],
-    student: [
-      {
-        to: "/dashboard/studentDashboard",
-        icon: <MdSpaceDashboard />,
-        label: "Dashboard",
-      },
-      {
-        to: "/dashboard/viewBooked",
-        icon: <FaBook />,
-        label: "View Booked Session",
-      },
-      { to: "/dashboard/createNote", icon: <FaList />, label: "Create Note" },
-      {
-        to: "/dashboard/manageNotes",
-        icon: <FaList />,
-        label: "Manage Personal Notes",
-      },
-      {
-        to: "/dashboard/studyMetarials",
-        icon: <FaBook />,
-        label: "View All Study Materials",
-      },
-    ],
-    common: [
-      { to: "/dashboard/profile", icon: <ImProfile />, label: "Profile" },
-      { to: "/", icon: <AiFillHome />, label: "Home" },
-    ],
-  };
+  const roleLabel = role
+    ? `${role.charAt(0).toUpperCase()}${role.slice(1)}`
+    : "Member";
 
   return (
-    <div className="flex flex-col lg:flex-row overflow-x-hidden">
-      <button
-        className="lg:hidden p-4 text-gray-700 fixed top-4 right-4 z-50 bg-white rounded-full shadow-md"
-        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-      >
-        <FaBars className="w-6 h-6" />
-      </button>
+    <div className="min-h-screen bg-cream text-[#0C173B] flex flex-col lg:flex-row">
+      {/* Mobile Top Bar */}
+      <div className="lg:hidden sticky top-0 z-40 bg-[#FDFBF9]/95 backdrop-blur-md border-b border-[#EAE2D8] px-4 h-16 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5">
+          <img
+            src="/studyHive-logo.svg"
+            alt="StudyHive"
+            className="w-9 h-9 object-contain"
+          />
+          <span className="font-display text-xl font-extrabold tracking-tight">
+            <span className="text-[#0C173B]">Study</span>
+            <span className="text-honey-500">Hive</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setIsSidebarOpen((prev) => !prev)}
+          aria-label="Toggle dashboard menu"
+          className="p-2 rounded-xl bg-white border border-[#EAE2D8] text-[#0C173B] shadow-sm"
+        >
+          {isSidebarOpen ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <Menu className="w-5 h-5" />
+          )}
+        </button>
+      </div>
 
       {/* Sidebar */}
-      <div
-        className={`fixed lg:static top-0 left-0 z-50 w-72 max-w-[18rem] flex flex-col transform ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } transition-transform duration-300 lg:translate-x-0 ${
-          theme === "dark"
-            ? "bg-gradient-to-b from-gray-800 to-gray-900 text-white"
-            : "bg-gradient-to-b from-white to-gray-50 text-gray-800 border-r border-gray-200"
+      <aside
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-[#FDFBF9] border-r border-[#EAE2D8] flex flex-col transition-transform duration-300 ease-out ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        {/* Logo and Theme Toggle */}
-        <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-blue-500 opacity-10 rounded-br-[100px]"></div>
-          <div className="relative p-5 flex flex-col">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <img
-                src={logo?.src || "/studyHive.png"}
-                alt="StudyHive Logo"
-                className="h-10"
-              />
-              <div>
-                <p className="text-xl font-bold">StudyHive</p>
-                <div className="h-1 w-12 bg-blue-500 rounded-full"></div>
-              </div>
-            </Link>
-
-            <div className="flex items-center justify-between mt-2">
-              <div
-                className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  theme === "dark"
-                    ? "bg-gray-700 text-blue-400"
-                    : "bg-blue-50 text-blue-600"
-                }`}
-              >
-                {role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : "User"}{" "}
-                Account
-              </div>
-              <button
-                onClick={toggleTheme}
-                className={`p-2 rounded-full transition-colors ${
-                  theme === "dark"
-                    ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                {theme === "light" ? (
-                  <MdDarkMode className="w-5 h-5" />
-                ) : (
-                  <MdOutlineLightMode className="w-5 h-5" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <div className="flex-1 overflow-y-auto py-4 px-3">
-          {/* Role-specific navigation */}
-          <div className="mb-6">
-            <div
-              className={`px-4 py-2 mb-2 text-xs font-semibold uppercase tracking-wider ${
-                theme === "dark" ? "text-gray-400" : "text-gray-500"
-              }`}
-            >
-              Main Navigation
-            </div>
-            <ul className="space-y-1">
-              {navSections[role]?.map((item, index) => {
-                const isActive = pathname === item.to;
-                return (
-                  <li key={index}>
-                    <Link
-                      href={item.to}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className={`flex items-center px-4 py-1.5 rounded-lg transition-all duration-200 ${
-                        isActive
-                          ? theme === "dark"
-                            ? "bg-gray-700 text-blue-400"
-                            : "bg-blue-50 text-blue-600"
-                          : theme === "dark"
-                          ? "text-gray-300 hover:bg-gray-700 hover:text-white"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      <span className="flex items-center justify-center w-8 h-8">
-                        {item.icon}
-                      </span>
-                      <span className="ml-3">{item.label}</span>
-                      {item.to.includes("Dashboard") && (
-                        <span
-                          className={`ml-auto px-1.5 py-0.5 text-xs rounded-full ${
-                            theme === "dark" ? "bg-gray-600" : "bg-blue-100"
-                          }`}
-                        >
-                          Home
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Common navigation */}
-          <div className="mb-6">
-            <div
-              className={`px-4 py-2 mb-2 text-xs font-semibold uppercase tracking-wider ${
-                theme === "dark" ? "text-gray-400" : "text-gray-500"
-              }`}
-            >
-              General
-            </div>
-            <ul className="space-y-1">
-              {navSections.common.map((item, index) => {
-                const isActive = pathname === item.to;
-                return (
-                  <li key={index}>
-                    <Link
-                      href={item.to}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className={`flex items-center px-4 py-1.5 rounded-lg transition-all duration-200 ${
-                        isActive
-                          ? theme === "dark"
-                            ? "bg-gray-700 text-blue-400"
-                            : "bg-blue-50 text-blue-600"
-                          : theme === "dark"
-                          ? "text-gray-300 hover:bg-gray-700 hover:text-white"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      <span className="flex items-center justify-center w-8 h-8">
-                        {item.icon}
-                      </span>
-                      <span className="ml-3">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-
-        {/* User section and logout */}
-        <div
-          className={`p-4 mt-auto ${
-            theme === "dark"
-              ? "bg-gray-800"
-              : "bg-white border-t border-gray-200"
-          }`}
-        >
-          <button
-            onClick={handleLogOut}
-            className={`flex items-center w-full px-4 py-2.5 rounded-lg transition-colors ${
-              theme === "dark"
-                ? "bg-gray-700 text-white hover:bg-gray-600"
-                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-            }`}
+        {/* Brand Header */}
+        <div className="p-6 border-b border-[#EFE9DF]">
+          <Link
+            href="/"
+            className="group flex items-center gap-2.5 transition-transform duration-200 hover:scale-[1.01]"
           >
-            <span className="flex items-center justify-center w-8 h-8">
-              <GrLogout
-                className={`w-5 h-5 ${theme === "dark" ? "filter invert" : ""}`}
-              />
+            <img
+              src="/studyHive-logo.svg"
+              alt="StudyHive Logo"
+              className="w-10 h-10 object-contain drop-shadow-[0_4px_10px_rgba(247,152,6,0.2)] transition-transform duration-300 group-hover:-rotate-3"
+            />
+            <span className="font-display text-[22px] font-extrabold tracking-tight leading-none">
+              <span className="text-[#0C173B]">Study</span>
+              <span className="text-honey-500">Hive</span>
             </span>
-            <span className="ml-3 font-medium">Logout</span>
+          </Link>
+
+          <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FDF0DC] text-[#B86A00] text-xs font-bold">
+            <span className="w-2 h-2 rounded-full bg-honey-500" />
+            {roleLabel} Workspace
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
+          <div>
+            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#8492AD]">
+              Main Menu
+            </p>
+            <ul className="space-y-1">
+              {navSections[role]?.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.to;
+                return (
+                  <li key={item.to}>
+                    <Link
+                      href={item.to}
+                      onClick={() => setIsSidebarOpen(false)}
+                      className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-royal-600 text-white shadow-[0_10px_22px_-8px_rgba(59,123,248,0.55)]"
+                          : "text-[#3A4664] hover:bg-[#FDF0DC]/70 hover:text-[#0C173B] hover:translate-x-0.5"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-[18px] h-[18px] shrink-0 ${
+                          isActive
+                            ? "text-white"
+                            : "text-[#7D89A3] group-hover:text-honey-600"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div>
+            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-[#8492AD]">
+              General
+            </p>
+            <ul className="space-y-1">
+              {navSections.common.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.to;
+                return (
+                  <li key={item.to}>
+                    <Link
+                      href={item.to}
+                      onClick={() => setIsSidebarOpen(false)}
+                      className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${
+                        isActive
+                          ? "bg-royal-600 text-white shadow-[0_10px_22px_-8px_rgba(59,123,248,0.55)]"
+                          : "text-[#3A4664] hover:bg-[#FDF0DC]/70 hover:text-[#0C173B] hover:translate-x-0.5"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-[18px] h-[18px] shrink-0 ${
+                          isActive
+                            ? "text-white"
+                            : "text-[#7D89A3] group-hover:text-honey-600"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* User Profile & Logout Footer */}
+        <div className="p-4 border-t border-[#EFE9DF] space-y-3 bg-white/60">
+          {user && (
+            <div className="flex items-center gap-3 px-2 py-1">
+              <img
+                src={
+                  user?.photoURL ||
+                  "https://api.dicebear.com/7.x/initials/svg?seed=" +
+                    encodeURIComponent(user?.displayName || "User")
+                }
+                alt={user?.displayName || "User"}
+                referrerPolicy="no-referrer"
+                className="w-9 h-9 rounded-full object-cover border border-[#EAE2D8]"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-[#0C173B] truncate">
+                  {user?.displayName || "User"}
+                </p>
+                <p className="text-[11px] text-[#7D89A3] truncate">
+                  {user?.email}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleLogOut}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-sm font-bold transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Log out
           </button>
         </div>
-      </div>
+      </aside>
 
-      {/* Main Content */}
-      <div
-        className={`flex-1 p-4 overflow-y-auto overflow-x-hidden w-full ${
-          theme === "dark" ? "bg-gray-900" : "bg-gray-50"
-        }`}
-        style={{ height: "100vh" }}
-      >
-        {children}
-      </div>
+      {/* Main Content Area */}
+      <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 overflow-y-auto">
+        <div className="max-w-6xl mx-auto animate-fade-up">{children}</div>
+      </main>
 
+      {/* Mobile Backdrop */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          className="fixed inset-0 bg-[#0C173B]/40 backdrop-blur-xs z-40 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
-        ></div>
+        />
       )}
     </div>
   );
