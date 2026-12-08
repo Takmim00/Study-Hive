@@ -11,8 +11,8 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-[#041046] text-[#B8C7E8] relative overflow-hidden">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-10">
+    <footer className="w-full bg-[#041046] text-[#B8C7E8] relative overflow-hidden">
+      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-20 pt-10 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-5 md:pr-8 md:border-r md:border-white/10">

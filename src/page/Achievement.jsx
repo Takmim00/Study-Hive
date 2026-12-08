@@ -111,16 +111,16 @@ const Achievement = () => {
       </svg>
 
       {/* Centered Content Matching Dribbble's Final CTA Section */}
-      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-14 sm:pt-8 sm:pb-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-6 pb-14 sm:pt-8 sm:pb-20">
         {/* Centered Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <p
             style={{ fontFamily: "var(--font-kaushan), var(--font-caveat), cursive" }}
-            className="text-[2.1rem] sm:text-[2.5rem] text-[#FFC93C] leading-none mb-2.5"
+            className="text-2xl sm:text-3xl lg:text-[2.35rem] text-[#FFC93C] leading-none mb-2.5"
           >
             Start your journey
           </p>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-extrabold text-white leading-[1.06] tracking-[-0.025em]">
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-white leading-[1.08] tracking-[-0.025em]">
             <span className="block">Let&apos;s find the right</span>
             <span className="relative inline-block mt-1">
               starting point
@@ -147,7 +147,7 @@ const Achievement = () => {
         </div>
 
         {/* Centered Warm-Cream Floating Form Card + Pop-Out StudyHive Owl Mascot */}
-        <div className="relative max-w-3xl mx-auto">
+        <div className="relative max-w-4xl mx-auto">
           <form
             onSubmit={handleSubmit}
             className="relative rounded-[32px] bg-[#FAF7F2] shadow-[0_28px_64px_-16px_rgba(1,12,48,0.55)] p-6 sm:p-10 md:p-11 space-y-6"
