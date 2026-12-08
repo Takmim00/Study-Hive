@@ -1,90 +1,98 @@
 "use client";
 
-import { useState } from "react"
-import { toast } from "react-toastify"
-import useAxiosSecure from "../../hook/useAxiosSecure"
-import UpdateUserModal from "../../modal/UpdateUserModal"
+import { Pencil } from "lucide-react";
+import { useState } from "react";
+import { toast } from "react-toastify";
+import UserAvatar from "../../components/shared/UserAvatar";
+import useAxiosSecure from "../../hook/useAxiosSecure";
+import UpdateUserModal from "../../modal/UpdateUserModal";
 
 const UserDataRow = ({ userData, refetch }) => {
-  const axiosSecure = useAxiosSecure()
-  const [isOpen, setIsOpen] = useState(false)
-  const { name, role, email, photoURL } = userData || {}
+  const axiosSecure = useAxiosSecure();
+  const [isOpen, setIsOpen] = useState(false);
+  const { name, role, email, photo, photoURL } = userData || {};
 
   const updateRole = async (selectedRole) => {
-    if (role === selectedRole) return
+    if (role === selectedRole) {
+      setIsOpen(false);
+      return;
+    }
     try {
-      await axiosSecure.patch(`/user/role/${email}`, {
+      await axiosSecure.patch(`/user/role/${encodeURIComponent(email)}`, {
         role: selectedRole,
-      })
-      refetch()
-      toast.success("Role updated successfully!")
+      });
+      refetch();
+      toast.success(`Role updated to ${selectedRole}!`);
     } catch (err) {
-      toast.error(err?.response?.data)
+      toast.error(err?.response?.data?.error || "Failed to update role.");
     } finally {
-      setIsOpen(false)
+      setIsOpen(false);
     }
-  }
+  };
 
-  // Get role badge color
-  const getRoleBadgeColor = (role) => {
-    switch (role) {
-      case "admin":
-        return "bg-purple-100 text-purple-800"
-      case "tutor":
-        return "bg-blue-100 text-blue-600"
-      case "student":
-        return "bg-green-100 text-green-600"
-      default:
-        return "bg-gray-100 text-gray-600"
-    }
-  }
+  const roleBadge =
+    role === "admin"
+      ? "bg-[#0C173B] text-white"
+      : role === "tutor"
+      ? "bg-icebg text-royal-700 border border-[#DCE8FA]"
+      : "bg-[#FDF0DC] text-[#B86A00]";
 
   return (
-    <>
-      <td className="px-5 py-5 border-b border-gray-200 bg-white text-sm">
-        <div className="flex items-center">
-          <div className="flex-shrink-0 w-10 h-10 mr-3">
-            
+    <tr className="hover:bg-cream/40 transition-colors">
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center gap-3">
+          <UserAvatar
+            src={photo || photoURL}
+            name={name}
+            email={email}
+            sizeClass="w-10 h-10"
+            textClass="text-xs"
+          />
+          <div className="min-w-0">
+            <p className="font-display text-sm font-bold text-[#0C173B] truncate max-w-[200px]">
+              {name || "StudyHive Member"}
+            </p>
+            <p className="text-xs text-[#6B7A99] truncate max-w-[220px]">
+              {email}
+            </p>
           </div>
-          <p className="text-gray-900 whitespace-no-wrap font-medium">{name}</p>
         </div>
       </td>
-      <td className="px-5 py-5 border-b border-gray-200 bg-white text-sm">
-        <p className="text-gray-900 whitespace-no-wrap">{email}</p>
-      </td>
-      <td className="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+
+      <td className="px-6 py-4 whitespace-nowrap">
         <span
-          className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadgeColor(role)}`}
+          className={`px-3 py-1 rounded-full text-xs font-extrabold capitalize ${roleBadge}`}
         >
-          {role}
+          {role || "student"}
         </span>
       </td>
-      <td className="px-5 py-5 border-b border-gray-200 bg-white text-sm">
+
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          Active
+        </span>
+      </td>
+
+      <td className="px-6 py-4 whitespace-nowrap text-right">
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="relative cursor-pointer inline-flex items-center px-3 py-1.5 font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-xs font-bold shadow-soft transition-colors"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-4 w-4 mr-1.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-            />
-          </svg>
+          <Pencil className="w-3.5 h-3.5" />
           Update Role
         </button>
-        {/* Modal */}
-        <UpdateUserModal role={role} updateRole={updateRole} isOpen={isOpen} setIsOpen={setIsOpen} />
-      </td>
-    </>
-  )
-}
 
-export default UserDataRow
+        <UpdateUserModal
+          role={role}
+          updateRole={updateRole}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
+      </td>
+    </tr>
+  );
+};
+
+export default UserDataRow;
