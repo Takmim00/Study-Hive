@@ -7,6 +7,7 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { AlertCircle, CreditCard, Lock, ShieldCheck, Wifi } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -36,6 +37,7 @@ const stripeInputStyle = {
 const CheckoutForm = ({ session, closeModal }) => {
   const { id } = useParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const [error, setError] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -139,14 +141,21 @@ const CheckoutForm = ({ session, closeModal }) => {
 
         const res = await axios.post(`/api/booked`, bookingData);
         if (res.data.insertedId) {
+          await queryClient.invalidateQueries({
+            queryKey: ["session", user?.email],
+          });
           toast.success(`${session.sessionTitle} booked successfully!`);
-          router.push("/dashboard/viewBooked");
+          setProcessing(false);
+          closeModal();
+          setTimeout(() => {
+            router.push("/dashboard/viewBooked");
+          }, 120);
+          return;
         }
       } catch {
         toast.error("Booking failed after payment. Please contact support.");
       } finally {
         setProcessing(false);
-        closeModal();
       }
     }
   };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
   ArrowLeft,
@@ -15,8 +15,7 @@ import {
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
 import PurchaseModal from "../modal/Purchasemodal";
@@ -26,7 +25,9 @@ const DetailsPage = () => {
   const { user } = useAuth();
   const { id } = useParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
+  const [isBooking, setIsBooking] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
 
   const { data: session, isLoading: isSessionLoading } = useQuery({
@@ -75,6 +76,8 @@ const DetailsPage = () => {
   };
 
   const handleBooking = async () => {
+    if (isBooking) return;
+    setIsBooking(true);
     try {
       const bookingData = {
         sessionId: id,
@@ -97,11 +100,16 @@ const DetailsPage = () => {
 
       const res = await axios.post(`/api/booked`, bookingData);
       if (res.data.insertedId) {
-        toast.success(`${session.sessionTitle} Session is Booked`);
+        await queryClient.invalidateQueries({
+          queryKey: ["session", user?.email],
+        });
+        toast.success(`${session.sessionTitle} booked successfully!`);
         router.push("/dashboard/viewBooked");
       }
     } catch (err) {
-      toast.error(err.message);
+      toast.error(err.message || "Booking failed. Please try again.");
+    } finally {
+      setIsBooking(false);
     }
   };
 
@@ -147,7 +155,6 @@ const DetailsPage = () => {
 
   return (
     <section className="bg-cream min-h-[calc(100vh-76px)] py-10 sm:py-14">
-      <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Back Button */}
@@ -390,16 +397,18 @@ const DetailsPage = () => {
                 <div>
                   <button
                     type="button"
-                    disabled={isDisabled}
+                    disabled={isDisabled || isBooking}
                     onClick={handleBookingClick}
                     className={`w-full h-12 rounded-full text-[15px] font-bold transition-all inline-flex items-center justify-center gap-2 ${
-                      isDisabled
+                      isDisabled || isBooking
                         ? "bg-[#E2DCD2] text-[#7D89A3] cursor-not-allowed"
                         : "bg-royal-600 hover:bg-royal-700 text-white shadow-[0_12px_26px_-8px_rgba(59,123,248,0.5)] hover:-translate-y-0.5"
                     }`}
                   >
                     <Sparkles className="w-4 h-4" />
-                    {isRegistrationClosed
+                    {isBooking
+                      ? "Booking Session..."
+                      : isRegistrationClosed
                       ? "Registration Closed"
                       : "Book This Session"}
                   </button>

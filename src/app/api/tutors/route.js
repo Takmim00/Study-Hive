@@ -5,6 +5,13 @@ export async function GET() {
   try {
     const { tutorCollection } = await getCollections();
     const result = await tutorCollection.find().toArray();
+    const now = new Date();
+    result.sort((a, b) => {
+      const aOpen = new Date(a.registrationEndDate) >= now ? 1 : 0;
+      const bOpen = new Date(b.registrationEndDate) >= now ? 1 : 0;
+      if (aOpen !== bOpen) return bOpen - aOpen;
+      return new Date(b.registrationEndDate) - new Date(a.registrationEndDate);
+    });
     return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json(
