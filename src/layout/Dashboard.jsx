@@ -21,6 +21,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
+import UserAvatar from "../components/shared/UserAvatar";
 
 const navSections = {
   admin: [
@@ -265,15 +266,13 @@ const Dashboard = ({ children }) => {
         <div className="p-4 border-t border-[#EFE9DF] space-y-3 bg-white/60">
           {user && (
             <div className="flex items-center gap-3 px-2 py-1">
-              <img
-                src={
-                  user?.photoURL ||
-                  "https://api.dicebear.com/7.x/initials/svg?seed=" +
-                    encodeURIComponent(user?.displayName || "User")
-                }
-                alt={user?.displayName || "User"}
-                referrerPolicy="no-referrer"
-                className="w-9 h-9 rounded-full object-cover border border-[#EAE2D8]"
+              <UserAvatar
+                src={user?.photoURL}
+                name={user?.displayName}
+                email={user?.email}
+                sizeClass="w-9 h-9"
+                textClass="text-xs"
+                className="border border-[#EAE2D8]"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-[#0C173B] truncate">

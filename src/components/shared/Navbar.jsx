@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
 import useRole from "../../hook/useRole";
 import { AuthContext } from "../../provider/AuthProvider";
+import UserAvatar from "./UserAvatar";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -109,15 +110,12 @@ const Navbar = () => {
                 onClick={() => setProfileOpen((prev) => !prev)}
                 className="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white border border-line hover:border-royal-500/40 shadow-soft transition-colors"
               >
-                <img
-                  src={
-                    user?.photoURL ||
-                    "https://api.dicebear.com/7.x/initials/svg?seed=" +
-                      encodeURIComponent(user?.displayName || "User")
-                  }
-                  alt={user?.displayName || "User"}
-                  referrerPolicy="no-referrer"
-                  className="w-7 h-7 rounded-full object-cover"
+                <UserAvatar
+                  src={user?.photoURL}
+                  name={user?.displayName}
+                  email={user?.email}
+                  sizeClass="w-7 h-7"
+                  textClass="text-[11px]"
                 />
                 <span className="text-sm font-semibold text-ink max-w-[120px] truncate">
                   {user?.displayName || "Account"}

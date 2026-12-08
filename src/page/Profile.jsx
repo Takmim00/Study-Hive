@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
+import UserAvatar from "../components/shared/UserAvatar";
 
 const Profile = () => {
   const { user, loading } = useAuth();
@@ -46,16 +47,13 @@ const Profile = () => {
           {/* Avatar */}
           <div className="absolute left-7 -bottom-12">
             <div className="w-24 h-24 rounded-full border-4 border-white overflow-hidden bg-icebg shadow-md flex items-center justify-center">
-              {user?.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || "User"}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <User2 className="w-10 h-10 text-royal-600" />
-              )}
+              <UserAvatar
+                src={user?.photoURL}
+                name={user?.displayName}
+                email={user?.email}
+                sizeClass="w-full h-full"
+                textClass="text-3xl"
+              />
             </div>
           </div>
 
