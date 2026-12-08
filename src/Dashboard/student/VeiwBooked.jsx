@@ -26,6 +26,7 @@ const FALLBACK_SESSION_IMAGE =
 const parseSessionDate = (session) => {
   const raw =
     session?.classStartDate ||
+    session?.registrationEndDate ||
     session?.sessionDate ||
     session?.registrationStartDate;
   if (!raw) return null;

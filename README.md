@@ -31,6 +31,14 @@
 
 ---
 
+## 📸 Project Showcase
+
+<div align="center">
+  <img src="./public/readme/project-showcase-thumbnail.jpg" alt="StudyHive Multi-Screen Showcase — Landing, Booked Study Passes, Stripe Checkout & Mobile" width="100%" />
+</div>
+
+---
+
 ## 🎯 Core Features by Role
 
 <div align="center">
