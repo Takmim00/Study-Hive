@@ -197,7 +197,7 @@ const Support = () => {
                 >
                   <div className="flex items-center justify-between mb-5">
                     <div
-                      className={`w-13 h-13 rounded-2xl ${item.iconTint} flex items-center justify-center`}
+                      className={`w-12 h-12 rounded-2xl ${item.iconTint} flex items-center justify-center`}
                     >
                       <Icon className="w-6 h-6" />
                     </div>
