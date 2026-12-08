@@ -42,15 +42,35 @@ const Register = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState("student");
 
-  const handleSubmit = (e) => {
+  const getFriendlyError = (err) => {
+    const code = err?.code || "";
+    if (code === "auth/email-already-in-use") {
+      return "This email is already registered. Please sign in instead.";
+    }
+    if (code === "auth/invalid-email") {
+      return "Please enter a valid email address.";
+    }
+    if (code === "auth/weak-password") {
+      return "Password is too weak. Use at least 6 characters.";
+    }
+    if (code === "auth/popup-closed-by-user") {
+      return "Sign-up popup was closed before completing.";
+    }
+    if (code === "auth/unauthorized-domain") {
+      return "This domain is not authorized in Firebase Auth settings.";
+    }
+    return err?.message || "Registration failed. Please try again.";
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     const form = new FormData(e.target);
-    const name = form.get("name");
-    const photoURL = form.get("photo");
-    const email = form.get("email");
-    const password = form.get("password");
+    const name = (form.get("name") || "").toString().trim();
+    const photoURL = (form.get("photo") || "").toString().trim();
+    const email = (form.get("email") || "").toString().trim();
+    const password = (form.get("password") || "").toString();
     const role = selectedRole;
 
     if (!role) {
@@ -60,69 +80,53 @@ const Register = () => {
     }
 
     if (password.length < 6) {
-      toast.error("Password must contain at least 6 characters");
+      toast.error("Password must contain at least 6 characters.");
       setIsLoading(false);
       return;
     }
 
     if (!/(?=.*[a-z])(?=.*[A-Z])/.test(password)) {
       toast.error(
-        "Password must contain at least one lowercase and one uppercase letter."
+        "Password must include at least one uppercase and one lowercase letter."
       );
       setIsLoading(false);
       return;
     }
 
-    createUser(email, password)
-      .then(() => {
-        updateUserProfile(name, photoURL)
-          .then(() => {
-            const userInfo = {
-              displayName: name,
-              email,
-              photoURL,
-              role,
-            };
+    try {
+      const result = await createUser(email, password);
+      await updateUserProfile(name, photoURL);
 
-            axios
-              .post("/api/users", userInfo)
-              .then((response) => {
-                const data = response.data;
-                if (data.success) {
-                  toast.success(data.message);
-                  setUser(userInfo);
-                  router.push("/");
-                } else {
-                  toast.error(data.message);
-                }
-              })
-              .catch(() => {
-                toast.error("Failed to save user to the database.");
-              })
-              .finally(() => {
-                setIsLoading(false);
-              });
-          })
-          .catch((error) => {
-            const errorMessage = error.message || "An error occurred";
-            toast.error(errorMessage);
-            setIsLoading(false);
-          });
-      })
-      .catch(() => {
-        toast.error("Registration failed. Please try again.");
-        setIsLoading(false);
+      const { data } = await axios.post("/api/users", {
+        name,
+        email,
+        photo: photoURL,
+        role,
       });
+
+      setUser({
+        ...result.user,
+        displayName: name,
+        photoURL,
+      });
+      toast.success(data?.message || "Account created successfully!");
+      router.push("/");
+    } catch (error) {
+      toast.error(getFriendlyError(error));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const googleLogIngHandler = () => {
     setIsLoading(true);
     googleSignIn()
       .then(() => {
+        toast.success("Account ready! Signed in with Google.");
         router.push("/");
       })
-      .catch(() => {
-        toast.error("Google registration failed. Please try again.");
+      .catch((err) => {
+        toast.error(getFriendlyError(err));
       })
       .finally(() => {
         setIsLoading(false);
@@ -133,10 +137,11 @@ const Register = () => {
     setIsLoading(true);
     handleGithubLogin()
       .then(() => {
+        toast.success("Account ready! Signed in with GitHub.");
         router.push("/");
       })
-      .catch(() => {
-        toast.error("GitHub registration failed. Please try again.");
+      .catch((err) => {
+        toast.error(getFriendlyError(err));
       })
       .finally(() => {
         setIsLoading(false);

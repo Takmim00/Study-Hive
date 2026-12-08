@@ -13,7 +13,17 @@ export default function Providers({ children }) {
     <AuthProvider>
       <QueryClientProvider client={queryClient}>
         {children}
-        <ToastContainer />
+        <ToastContainer
+          position="top-right"
+          autoClose={3500}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          draggable
+          theme="light"
+          toastClassName="studyhive-toast"
+        />
       </QueryClientProvider>
     </AuthProvider>
   );

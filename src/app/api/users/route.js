@@ -18,27 +18,34 @@ export async function POST(request) {
   try {
     const { userCollection } = await getCollections();
     const user = await request.json();
-    const query = { email: user.email };
 
-    const existingUser = await userCollection.findOne(query);
+    if (!user?.email) {
+      return NextResponse.json(
+        { success: false, message: "Email is required." },
+        { status: 400 }
+      );
+    }
+
+    const existingUser = await userCollection.findOne({ email: user.email });
     if (existingUser) {
       return NextResponse.json({
-        success: false,
-        message: "User already exists.",
+        success: true,
+        existed: true,
+        message: "Welcome back!",
       });
     }
 
     const result = await userCollection.insertOne({
-      name: user.name,
+      name: user.name || user.displayName || "StudyHive User",
       email: user.email,
-      photo: user.photo,
-      role: user.role,
+      photo: user.photo || user.photoURL || "",
+      role: user.role || "student",
       timestamp: new Date(),
     });
 
     return NextResponse.json({
       success: true,
-      message: "User added successfully.",
+      message: "Account created successfully!",
       result,
     });
   } catch (error) {

@@ -32,20 +32,40 @@ const Login = () => {
     return "/";
   };
 
+  const getFriendlyError = (err) => {
+    const code = err?.code || "";
+    if (code === "auth/invalid-credential" || code === "auth/wrong-password") {
+      return "Incorrect email or password. Please try again.";
+    }
+    if (code === "auth/user-not-found") {
+      return "No account found with this email. Please create an account.";
+    }
+    if (code === "auth/too-many-requests") {
+      return "Too many attempts. Please wait a moment and try again.";
+    }
+    if (code === "auth/popup-closed-by-user") {
+      return "Sign-in popup was closed before completing.";
+    }
+    if (code === "auth/unauthorized-domain") {
+      return "This domain is not authorized in Firebase Auth settings.";
+    }
+    return err?.message || "Sign in failed. Please try again.";
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const form = e.target;
-    const email = form.email.value;
+    const email = form.email.value.trim();
     const password = form.password.value;
 
     setIsLoading(true);
     userLogin(email, password)
       .then(() => {
+        toast.success("Welcome back! Login successful.");
         router.replace(getRedirectPath());
-        toast.success("Login successful!");
       })
-      .catch(() => {
-        toast.error("No account found with this email. Please register.");
+      .catch((err) => {
+        toast.error(getFriendlyError(err));
       })
       .finally(() => {
         setIsLoading(false);
@@ -56,11 +76,11 @@ const Login = () => {
     setIsLoading(true);
     googleSignIn()
       .then(() => {
+        toast.success("Signed in with Google!");
         router.replace(getRedirectPath());
-        toast.success("Google login successful!");
       })
-      .catch(() => {
-        toast.error("Google login failed. Please try again.");
+      .catch((err) => {
+        toast.error(getFriendlyError(err));
       })
       .finally(() => {
         setIsLoading(false);
@@ -71,11 +91,11 @@ const Login = () => {
     setIsLoading(true);
     handleGithubLogin()
       .then(() => {
+        toast.success("Signed in with GitHub!");
         router.replace(getRedirectPath());
-        toast.success("GitHub login successful!");
       })
-      .catch(() => {
-        toast.error("GitHub login failed. Please try again.");
+      .catch((err) => {
+        toast.error(getFriendlyError(err));
       })
       .finally(() => {
         setIsLoading(false);
