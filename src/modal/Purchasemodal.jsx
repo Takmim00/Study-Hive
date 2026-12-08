@@ -10,6 +10,7 @@ import {
 } from "@headlessui/react";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { Clock, ShieldCheck, Sparkles, User2, X } from "lucide-react";
 import { Fragment } from "react";
 import CheckoutForm from "../page/payment/CheckoutForm";
 
@@ -36,7 +37,7 @@ const PurchaseModal = ({ closeModal, isOpen, session, handlePayment }) => {
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-gradient-to-br from-gray-900/80 to-blue-900/80 backdrop-blur-sm" />
+          <div className="fixed inset-0 bg-[#041046]/70 backdrop-blur-sm" />
         </TransitionChild>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -44,93 +45,78 @@ const PurchaseModal = ({ closeModal, isOpen, session, handlePayment }) => {
             <TransitionChild
               as={Fragment}
               enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-90"
-              enterTo="opacity-100 scale-100"
+              enterFrom="opacity-0 translate-y-4 scale-95"
+              enterTo="opacity-100 translate-y-0 scale-100"
               leave="ease-in duration-200"
-              leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-90"
+              leaveFrom="opacity-100 translate-y-0 scale-100"
+              leaveTo="opacity-0 translate-y-4 scale-95"
             >
-              <DialogPanel className="w-full max-w-lg transform overflow-hidden rounded-3xl bg-white p-8 shadow-2xl transition-all border border-gray-100/20">
-                {/* Header Section */}
-                <div className="relative">
-                  <DialogTitle
-                    as="h3"
-                    className="text-2xl font-bold text-center text-gray-800 mb-6"
-                  >
-                    Complete Your Purchase
-                  </DialogTitle>
-                  <button
-                    onClick={closeModal}
-                    className="absolute top-0 right-0 p-2 text-gray-500 hover:text-gray-700 transition-colors"
-                  >
-                    <svg
-                      className="w-6 h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+              <DialogPanel className="w-full max-w-lg transform overflow-hidden rounded-[32px] bg-[#FDFBF9] border border-[#EAE2D8] p-6 sm:p-8 shadow-[0_28px_70px_-16px_rgba(4,16,70,0.45)] transition-all">
+                {/* Header */}
+                <div className="flex items-start justify-between gap-4 mb-5">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF0DC] text-[#B86A00] text-xs font-bold mb-2">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Secure Stripe Checkout
+                    </span>
+                    <DialogTitle
+                      as="h3"
+                      className="font-display text-2xl font-extrabold text-[#0C173B] tracking-tight"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                      Complete Your Booking
+                    </DialogTitle>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    aria-label="Close payment modal"
+                    className="p-2 rounded-full bg-white border border-[#EAE2D8] text-[#6B7A99] hover:text-[#0C173B] hover:border-royal-400 transition-colors"
+                  >
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Session Info Card */}
-                <div className="bg-gray-50 rounded-xl p-6 mb-6">
-                  <h4 className="text-lg font-semibold text-gray-700 mb-2">
-                    {session.sessionTitle}
-                  </h4>
-                  <div className="space-y-2 text-sm text-gray-600">
-                    <div className="flex justify-between">
-                      <span>Tutor:</span>
-                      <span className="font-medium">{session.name}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Fee:</span>
-                      <span className="font-medium text-green-600">
-                        ${session.registrationFee}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Duration:</span>
-                      <span className="font-medium">
-                        {session.sessionDuration} hours
-                      </span>
-                    </div>
+                {/* Session Summary Card */}
+                <div className="rounded-2xl bg-icebg border border-[#DCE8FA] p-4 sm:p-5 mb-6 space-y-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h4 className="font-display text-base font-extrabold text-[#0C173B] line-clamp-1">
+                      {session.sessionTitle}
+                    </h4>
+                    <span className="font-display text-lg font-extrabold text-royal-600 shrink-0">
+                      ${session.registrationFee}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#475573]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <User2 className="w-3.5 h-3.5 text-royal-500" />
+                      {session.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-honey-500" />
+                      {session.sessionDuration} hours
+                    </span>
                   </div>
                 </div>
 
-                {/* Payment Form */}
-                <Elements stripe={stripePromise}>
-                  <CheckoutForm
-                    closeModal={closeModal}
-                    session={session}
-                    handlePayment={handlePayment}
-                  />
-                </Elements>
-
-                {/* Security Note */}
-                <div className="mt-6 text-center">
-                  <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M12 11c0-1.1-.9-2-2-2s-2 .9-2 2 2 4 2 4m4-4c0-1.1-.9-2-2-2s-2 .9-2 2 2 4 2 4m-2 5v-3m-4 3v-3m8-5c0-1.1-.9-2-2-2s-2 .9-2 2 2 4 2 4m4-4c0-1.1-.9-2-2-2s-2 .9-2 2 2 4 2 4"
-                      />
-                    </svg>
-                    Secured by Stripe
+                {/* Payment Form with Animated Visual Card */}
+                {stripePromise ? (
+                  <Elements stripe={stripePromise}>
+                    <CheckoutForm
+                      closeModal={closeModal}
+                      session={session}
+                      handlePayment={handlePayment}
+                    />
+                  </Elements>
+                ) : (
+                  <p className="text-sm text-red-600 text-center py-4">
+                    Stripe publishable key is not configured.
                   </p>
+                )}
+
+                {/* Security Footer */}
+                <div className="mt-5 pt-4 border-t border-dashed border-[#E2DCD2] flex items-center justify-center gap-2 text-xs font-semibold text-[#6B7A99]">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <span>256-bit encrypted · Powered by Stripe</span>
                 </div>
               </DialogPanel>
             </TransitionChild>

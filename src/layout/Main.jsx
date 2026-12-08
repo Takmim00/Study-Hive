@@ -1,5 +1,6 @@
 "use client";
 
+import InteractiveOwlMascot from "../components/InteractiveOwlMascot";
 import Footer from "../components/shared/Footer";
 import Navbar from "../components/shared/Navbar";
 
@@ -9,6 +10,7 @@ const Main = ({ children }) => {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <InteractiveOwlMascot />
     </div>
   );
 };

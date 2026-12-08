@@ -99,3 +99,85 @@
   color: #0c173b !important;
   opacity: 1 !important;
 }
+
+/* Interactive StudyHive Owl Mascot & Card Shimmer Animations */
+@keyframes cardShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes owlWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes owlBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes tasselSwing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes bubblePop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-shimmer {
+  animation: cardShimmer 3.2s ease-in-out infinite;
+}
+
+.animate-owl-wave {
+  transform-origin: 78px 62px;
+  animation: owlWave 2.4s ease-in-out infinite;
+}
+
+.animate-owl-blink {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: owlBlink 4.2s ease-in-out infinite;
+}
+
+.animate-tassel-swing {
+  transform-origin: 27px 26px;
+  animation: tasselSwing 2.8s ease-in-out infinite;
+}
+
+.animate-bubble-pop {
+  animation: bubblePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
