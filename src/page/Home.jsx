@@ -11,7 +11,7 @@ import StudySession from "./StudySession";
 
 const Home = () => {
   return (
-    <div className="bg-cream text-ink overflow-x-hidden">
+    <div className="bg-cream text-ink overflow-x-clip">
       <Banner />
       <Blog />
       <StudySession />

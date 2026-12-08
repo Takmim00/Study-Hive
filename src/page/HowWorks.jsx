@@ -46,24 +46,34 @@ const steps = [
 
 const HowItWorks = () => {
   return (
-    <section id="how-it-works" className="relative bg-cream pt-16 pb-16 sm:pt-20 sm:pb-20">
-      {/* Subtle top wave transition from Ice Blue */}
-      <div className="absolute -top-[2px] left-0 right-0 overflow-hidden leading-none pointer-events-none">
+    <section id="how-it-works" className="relative bg-cream pb-16 sm:pb-20">
+      {/* Sculpted Double-Layered Warm Sand & Cream Wave Transition from Ice Blue (#F0F7FE -> #F4E6D3 -> #FBF7F4) */}
+      <div className="relative w-full overflow-hidden leading-none pointer-events-none -mt-[1px]">
         <svg
-          viewBox="0 0 1440 48"
+          viewBox="0 0 1440 175"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-8 sm:h-10 block"
+          className="w-full h-24 sm:h-36 lg:h-44 block"
           preserveAspectRatio="none"
         >
+          {/* Section 3 Ice-Blue Background Above the Wave */}
+          <rect width="1440" height="175" fill="#F0F7FE" />
+
+          {/* Back Layer: Rolling Warm Sand / Peach Ribbon (#F4E6D3) */}
           <path
-            d="M0 0H1440V20C1150 55 880 0 600 28C320 55 120 10 0 30V0Z"
-            fill="#F0F7FE"
+            d="M0 112C95 72 195 72 295 104C385 132 455 124 535 72C625 14 735 12 845 64C955 116 1080 146 1215 116C1315 94 1385 64 1440 32V175H0V112Z"
+            fill="#F4E6D3"
+          />
+
+          {/* Front Layer: Exact Section 4 Cream (#FBF7F4) Following the Same Rolling Contour */}
+          <path
+            d="M0 138C95 98 195 98 295 130C385 158 455 150 535 98C625 40 735 38 845 90C955 142 1080 172 1215 142C1315 120 1385 90 1440 58V175H0V138Z"
+            fill="#FBF7F4"
           />
         </svg>
       </div>
 
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-6">
+      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
             Four ways we help you learn —

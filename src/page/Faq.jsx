@@ -35,6 +35,16 @@ const faqs = [
     answer:
       "You can cancel or reschedule a booked session up to 24 hours before the scheduled start time without any extra charge.",
   },
+  {
+    question: "How are StudyHive tutors verified?",
+    answer:
+      "Every tutor goes through an academic credential review, subject screening, and ongoing student rating checks before their sessions are approved.",
+  },
+  {
+    question: "Can I attend sessions from my phone or tablet?",
+    answer:
+      "Yes! StudyHive is fully responsive across desktop, tablet, and mobile so you can join live classes, review notes, and download materials anywhere.",
+  },
 ];
 
 const FaqSection = () => {
