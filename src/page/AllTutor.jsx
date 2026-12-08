@@ -22,24 +22,27 @@ const AllTutor = () => {
   const tutors = users.filter((user) => user.role === "tutor").slice(0, 4);
 
   return (
-    <section className="bg-cream py-14 sm:py-20">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+    <section className="bg-cream py-16 sm:py-20">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-            <p className="font-script text-2xl sm:text-3xl text-honey-500">
+            <p
+              style={{ fontFamily: "var(--font-kaushan), var(--font-caveat), cursive" }}
+              className="text-2xl sm:text-3xl text-honey-500 mb-1"
+            >
               Verified Mentors
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-extrabold text-[#0C173B] leading-[1.1] tracking-[-0.025em]">
               Meet our dedicated tutors
             </h2>
-            <p className="text-sm sm:text-base text-ink-secondary mt-1.5 max-w-lg">
+            <p className="text-[15.5px] sm:text-[17px] text-[#3A4664] font-medium mt-2.5 max-w-xl leading-relaxed">
               Experienced subject specialists screened for clarity, patience,
               and proven student outcomes.
             </p>
           </div>
           <Link
             href="/tutor"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold transition-colors shrink-0 self-start sm:self-auto shadow-soft"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-bold transition-colors shrink-0 self-start sm:self-auto shadow-soft"
           >
             View All Tutors
             <ArrowRight className="w-4 h-4" />
@@ -114,10 +117,10 @@ const AllTutor = () => {
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-honey-100 text-honey-600 text-[11px] font-semibold mb-2">
                       {tutor.education || "Subject Specialist"}
                     </span>
-                    <h3 className="font-display text-base font-bold text-ink group-hover:text-royal-600 transition-colors truncate">
+                    <h3 className="font-display text-[18px] font-extrabold text-[#0C173B] group-hover:text-royal-600 transition-colors truncate">
                       {tutor.name || "Verified Tutor"}
                     </h3>
-                    <p className="text-xs text-ink-muted mt-1 truncate">
+                    <p className="text-[13px] text-[#6B7A99] mt-1 truncate">
                       {tutor.email}
                     </p>
                   </div>

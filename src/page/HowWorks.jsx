@@ -73,27 +73,30 @@ const HowItWorks = () => {
         </svg>
       </div>
 
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8">
+      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink leading-tight">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[3rem] font-extrabold text-[#0C173B] leading-[1.1] tracking-[-0.025em]">
             Four ways we help you learn —
           </h2>
-          <p className="font-script text-3xl sm:text-4xl text-honey-500 mt-1">
-            ~ one consistent standard ~
+          <p
+            style={{ fontFamily: "var(--font-kaushan), var(--font-caveat), cursive" }}
+            className="text-2xl sm:text-3xl lg:text-[2.25rem] text-honey-500 mt-1.5"
+          >
+            one consistent standard
           </p>
-          <p className="text-sm sm:text-base text-ink-secondary mt-2">
+          <p className="text-[15.5px] sm:text-[17px] text-[#3A4664] font-medium mt-3 leading-relaxed">
             Choose the pace and format that fits your studies, backed by the
             same thoughtful mentorship.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step) => {
             const Icon = step.icon;
             return (
               <div
                 key={step.title}
-                className="rounded-3xl bg-white shadow-soft p-6 text-center flex flex-col items-center justify-between hover:-translate-y-1 hover:shadow-card transition-all duration-300"
+                className="rounded-[28px] bg-white border border-[#EFE9DF] shadow-soft p-7 text-center flex flex-col items-center justify-between hover:-translate-y-1 hover:shadow-card transition-all duration-300"
               >
                 <div>
                   <div
@@ -101,20 +104,20 @@ const HowItWorks = () => {
                   >
                     <Icon className="w-6 h-6" />
                   </div>
-                  <h3 className="font-display text-base font-bold text-ink mb-2">
+                  <h3 className="font-display text-[19px] font-extrabold text-[#0C173B] mb-2.5">
                     {step.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                  <p className="text-[14px] text-[#475573] leading-[1.6]">
                     {step.description}
                   </p>
                 </div>
 
                 <Link
                   href={step.href}
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-royal-600 hover:text-royal-700 transition-colors"
+                  className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-royal-600 hover:text-royal-700 transition-colors"
                 >
                   Learn More
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             );
