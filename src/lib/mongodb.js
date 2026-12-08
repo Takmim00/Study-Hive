@@ -10,7 +10,9 @@ const options = {
 
 function getClientPromise() {
   if (!globalThis._mongoClientPromise) {
-    const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.fcial.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+    const uri =
+      process.env.MONGODB_URI ||
+      `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.fcial.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
     const client = new MongoClient(uri, options);
     globalThis._mongoClientPromise = client.connect();
   }

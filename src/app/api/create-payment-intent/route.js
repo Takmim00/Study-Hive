@@ -3,7 +3,9 @@ import Stripe from "stripe";
 
 export async function POST(request) {
   try {
-    const stripe = new Stripe(process.env.PAYMENT_SECRET_KEY);
+    const stripe = new Stripe(
+      process.env.PAYMENT_SECRET_KEY || process.env.STRIPE_SECRET_KEY
+    );
     const { registrationFee } = await request.json();
     if (!registrationFee || isNaN(registrationFee)) {
       return NextResponse.json(

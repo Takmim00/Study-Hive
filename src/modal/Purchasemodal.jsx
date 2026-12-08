@@ -13,7 +13,11 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Fragment } from "react";
 import CheckoutForm from "../page/payment/CheckoutForm";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY);
+const stripeKey =
+  process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ||
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
+  "";
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
 const PurchaseModal = ({ closeModal, isOpen, session, handlePayment }) => {
   if (!session) {
