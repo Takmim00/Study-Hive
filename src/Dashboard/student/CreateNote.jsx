@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import useAuth from "../../hook/useAuth";
 
 const CreateNote = () => {
@@ -51,7 +51,6 @@ const CreateNote = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <ToastContainer position="top-right" autoClose={3000} />
 
       <div>
         <p

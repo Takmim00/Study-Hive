@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ArrowRight, BadgeCheck, Star, Users } from "lucide-react";
 import Link from "next/link";
+import UserAvatar from "../components/shared/UserAvatar";
 
 const AllTutor = () => {
   const {
@@ -94,15 +95,13 @@ const AllTutor = () => {
               >
                 {/* Clean Editorial Portrait Top */}
                 <div className="relative aspect-[4/3.5] bg-icebg overflow-hidden">
-                  <img
-                    src={
-                      tutor.photo ||
-                      "https://api.dicebear.com/7.x/initials/svg?seed=" +
-                        encodeURIComponent(tutor.name || "Tutor")
-                    }
-                    alt={tutor.name || "Tutor"}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
+                  <UserAvatar
+                    src={tutor.photo}
+                    name={tutor.name}
+                    email={tutor.email}
+                    sizeClass="w-full h-full"
+                    textClass="text-4xl"
+                    className="!rounded-none transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy/40 to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[11px] font-semibold text-royal-700 shadow-sm">

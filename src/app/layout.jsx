@@ -30,11 +30,35 @@ const kaushan = Kaushan_Script({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://study-hive-steel.vercel.app"),
   title: "StudyHive — Collaborative Study & Personal Tutoring",
   description:
-    "Connect with verified tutors, join live study sessions, and master your coursework with StudyHive.",
+    "Connect with verified tutors, join live study sessions, manage personal study passes, and master your coursework with StudyHive.",
   icons: {
     icon: "/studyHive-logo.svg",
+  },
+  openGraph: {
+    title: "StudyHive — Collaborative Learning & Live Tutoring Platform",
+    description:
+      "Live tutor-led study sessions, interactive personal study passes, shared materials, and role-based workspaces.",
+    url: "https://study-hive-steel.vercel.app",
+    siteName: "StudyHive",
+    images: [
+      {
+        url: "/readme/hero-banner.jpg",
+        width: 1200,
+        height: 675,
+        alt: "StudyHive — Collaborative Learning & Live Tutoring Platform",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "StudyHive — Collaborative Learning & Live Tutoring Platform",
+    description:
+      "Connect with verified tutors, book live study sessions, and unlock personal study passes.",
+    images: ["/readme/hero-banner.jpg"],
   },
 };
 

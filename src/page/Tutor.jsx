@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import UserAvatar from "../components/shared/UserAvatar";
 
 const Tutor = () => {
   const [search, setSearch] = useState("");
@@ -125,20 +126,13 @@ const Tutor = () => {
               >
                 {/* Portrait */}
                 <div className="relative aspect-[4/3.5] bg-icebg overflow-hidden">
-                  <img
-                    src={
-                      tutor.photo ||
-                      "https://api.dicebear.com/7.x/initials/svg?seed=" +
-                        encodeURIComponent(tutor.name || "Tutor")
-                    }
-                    alt={tutor.name || "Tutor"}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    onError={(e) => {
-                      e.target.src =
-                        "https://api.dicebear.com/7.x/initials/svg?seed=" +
-                        encodeURIComponent(tutor.name || "Tutor");
-                    }}
+                  <UserAvatar
+                    src={tutor.photo}
+                    name={tutor.name}
+                    email={tutor.email}
+                    sizeClass="w-full h-full"
+                    textClass="text-4xl"
+                    className="!rounded-none transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0C173B]/45 to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[11px] font-bold text-royal-700 shadow-sm">

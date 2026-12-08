@@ -48,6 +48,20 @@ const DetailsPage = () => {
     },
   });
 
+  // Check if the logged-in student already booked this session
+  const { data: userBookings = [] } = useQuery({
+    queryKey: ["userBookedCheck", user?.email],
+    enabled: !!user?.email && role === "student",
+    queryFn: async () => {
+      const { data } = await axios.get(
+        `/api/viewBooked?email=${encodeURIComponent(user.email)}`
+      );
+      return Array.isArray(data) ? data : [];
+    },
+  });
+
+  const existingBooking = userBookings.find((b) => b.sessionId === id);
+
   const calculateAverageRating = () => {
     if (!reviews || reviews.length === 0) return "New";
     const total = reviews.reduce(
@@ -395,23 +409,38 @@ const DetailsPage = () => {
                 </ul>
 
                 <div>
-                  <button
-                    type="button"
-                    disabled={isDisabled || isBooking}
-                    onClick={handleBookingClick}
-                    className={`w-full h-12 rounded-full text-[15px] font-bold transition-all inline-flex items-center justify-center gap-2 ${
-                      isDisabled || isBooking
-                        ? "bg-[#E2DCD2] text-[#7D89A3] cursor-not-allowed"
-                        : "bg-royal-600 hover:bg-royal-700 text-white shadow-[0_12px_26px_-8px_rgba(59,123,248,0.5)] hover:-translate-y-0.5"
-                    }`}
-                  >
-                    <Sparkles className="w-4 h-4" />
-                    {isBooking
-                      ? "Booking Session..."
-                      : isRegistrationClosed
-                      ? "Registration Closed"
-                      : "Book This Session"}
-                  </button>
+                  {existingBooking ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push(
+                          `/dashboard/viewBooked/viewBookedDetails/${existingBooking._id}`
+                        )
+                      }
+                      className="w-full h-12 rounded-full text-[15px] font-bold transition-all inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Already Enrolled — Open Study Pass
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isDisabled || isBooking}
+                      onClick={handleBookingClick}
+                      className={`w-full h-12 rounded-full text-[15px] font-bold transition-all inline-flex items-center justify-center gap-2 ${
+                        isDisabled || isBooking
+                          ? "bg-[#E2DCD2] text-[#7D89A3] cursor-not-allowed"
+                          : "bg-royal-600 hover:bg-royal-700 text-white shadow-[0_12px_26px_-8px_rgba(59,123,248,0.5)] hover:-translate-y-0.5"
+                      }`}
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      {isBooking
+                        ? "Booking Session..."
+                        : isRegistrationClosed
+                        ? "Registration Closed"
+                        : "Book This Session"}
+                    </button>
+                  )}
                   {!user && !isDisabled && (
                     <p className="text-center text-xs text-[#6B7A99] mt-2.5">
                       You will be asked to sign in before booking.
