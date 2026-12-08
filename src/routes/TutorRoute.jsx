@@ -4,23 +4,27 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import useRole from "../hook/useRole";
 
+const getDashboardByRole = (role) => {
+  if (role === "admin") return "/dashboard/adminDashboard";
+  if (role === "tutor") return "/dashboard/tutorDashboard";
+  if (role === "student") return "/dashboard/studentDashboard";
+  return "/";
+};
+
 const TutorRoute = ({ children }) => {
   const [role, isLoading] = useRole();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && role !== "tutor") {
-      router.replace("/");
+    if (!isLoading && role && role !== "tutor") {
+      router.replace(getDashboardByRole(role));
     }
   }, [isLoading, role, router]);
 
-  if (isLoading) {
+  if (isLoading || !role) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="relative w-20 h-20">
-          <div className="absolute top-0 left-0 w-full h-full border-8 border-blue-200 rounded-full animate-ping opacity-75"></div>
-          <div className="absolute top-0 left-0 w-full h-full border-8 border-t-blue-500 border-blue-200 rounded-full animate-spin"></div>
-        </div>
+        <div className="w-10 h-10 rounded-full border-4 border-royal-100 border-t-royal-600 animate-spin" />
       </div>
     );
   }

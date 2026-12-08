@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import {
   ArrowRight,
@@ -39,6 +40,7 @@ const Register = () => {
     updateUserProfile,
   } = useContext(AuthContext);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -105,6 +107,10 @@ const Register = () => {
         photo: photoURL,
         role,
       });
+
+      // Immediately sync React Query role cache so Navbar & Dashboard routes see the exact role on first click
+      queryClient.setQueryData(["role", email], role);
+      await queryClient.invalidateQueries({ queryKey: ["role", email] });
 
       setUser({
         ...result.user,

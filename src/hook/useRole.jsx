@@ -7,9 +7,14 @@ import useAxiosSecure from "./useAxiosSecure";
 const useRole = () => {
   const axiosSecure = useAxiosSecure();
   const { user, loading } = useAuth();
-  const { data: role, isLoading } = useQuery({
+  const {
+    data: role,
+    isLoading,
+    isPending,
+  } = useQuery({
     queryKey: ["role", user?.email],
     enabled: !loading && !!user?.email,
+    staleTime: 0,
     queryFn: async () => {
       const { data } = await axiosSecure.get(
         `/users/role/${encodeURIComponent(user.email)}`,
@@ -21,7 +26,8 @@ const useRole = () => {
     },
   });
 
-  return [role, loading || (Boolean(user?.email) && isLoading)];
+  const roleLoading = loading || (Boolean(user?.email) && (isLoading || isPending));
+  return [role, roleLoading];
 };
 
 export default useRole;
