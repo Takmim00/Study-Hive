@@ -68,8 +68,10 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Platform */}
-          <div className="md:col-span-2 space-y-4 md:pl-2">
+          {/* Platform & Explore side-by-side on mobile, seamless grid columns on desktop */}
+          <div className="grid grid-cols-2 gap-8 md:contents">
+            {/* Platform */}
+            <div className="md:col-span-2 space-y-4 md:pl-2">
             <div>
               <h4 className="font-display text-base font-bold text-white tracking-wide">
                 Platform
@@ -140,6 +142,7 @@ const Footer = () => {
                 </a>
               </li>
             </ul>
+          </div>
           </div>
 
           {/* Account */}

@@ -54,19 +54,19 @@ const Navbar = () => {
       : "/dashboard/studentDashboard";
 
   return (
-    <header className="sticky top-0 z-50 bg-cream/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-50 bg-[#FBF7F4]/75 backdrop-blur-lg border-b border-[#EAE2D8]/50 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[60px] md:h-[76px] flex items-center justify-between gap-4 md:gap-6">
         {/* Left: Brand with Custom StudyHive Logo & Non-Blue Two-Tone Wordmark */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 shrink-0 transition-transform duration-200 hover:scale-[1.02]"
+          className="group flex items-center gap-2 md:gap-2.5 shrink-0 transition-transform duration-200 hover:scale-[1.02]"
         >
           <img
             src="/studyHive-logo.svg"
             alt="StudyHive Logo"
-            className="w-10 h-10 object-contain drop-shadow-[0_4px_10px_rgba(247,152,6,0.22)] transition-transform duration-300 group-hover:-rotate-3"
+            className="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-[0_4px_10px_rgba(247,152,6,0.22)] transition-transform duration-300 group-hover:-rotate-3"
           />
-          <span className="font-display text-[23px] font-extrabold tracking-tight leading-none">
+          <span className="font-display text-[20px] md:text-[23px] font-extrabold tracking-tight leading-none">
             <span className="text-[#0C173B]">Study</span>
             <span className="text-honey-500">Hive</span>
           </span>
@@ -188,7 +188,7 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-line bg-white/95 backdrop-blur-md px-5 py-4 space-y-3 shadow-card animate-fade-up">
+        <div className="md:hidden border-t border-[#EAE2D8]/70 bg-[#FDFBF9]/85 backdrop-blur-xl px-5 py-4 space-y-3 shadow-card animate-fade-up">
           {user && (
             <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-cream/80 border border-[#EAE2D8]">
               <UserAvatar
