@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState, useEffect } from "react"
-import { Helmet } from "react-helmet-async"
 import Swal from "sweetalert2"
 
 const ViewAllMetarials = () => {
@@ -20,7 +19,7 @@ const ViewAllMetarials = () => {
   } = useQuery({
     queryKey: ["materials"],
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/metarial`)
+      const { data } = await axios.get(`/api/metarial`)
       return data
     },
   })
@@ -44,7 +43,7 @@ const ViewAllMetarials = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`https://study-hive-server-three.vercel.app/veiwMetarial/${_id}`, {
+        fetch(`/api/veiwMetarial/${_id}`, {
           method: "DELETE",
         })
           .then((res) => res.json())
@@ -107,10 +106,7 @@ const ViewAllMetarials = () => {
 
   return (
     <div className="  p-6">
-      <Helmet>
-        <title>Dashboard | Study Materials</title>
-      </Helmet>
-
+      
       {/* Header */}
       <div className="mb-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between">

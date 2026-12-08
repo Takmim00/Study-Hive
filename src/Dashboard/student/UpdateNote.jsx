@@ -3,15 +3,14 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
-import { Helmet } from "react-helmet-async"
-import { useNavigate, useParams } from "react-router-dom"
+import { useRouter, useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import useAxiosSecure from "../../hook/useAxiosSecure"
 
 const UpdateNote = () => {
   const { id } = useParams()
-  const navigate = useNavigate()
+  const router = useRouter()
   const axiosSecure = useAxiosSecure()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [noteContent, setNoteContent] = useState("")
@@ -25,7 +24,7 @@ const UpdateNote = () => {
     queryKey: ["note", id],
     enabled: !!id,
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/veiwNotes/notes/${id}`)
+      const { data } = await axios.get(`/api/veiwNotes/notes/${id}`)
       setNoteContent(data.note)
       setCharacterCount(data.note.length)
       return data
@@ -51,12 +50,12 @@ const UpdateNote = () => {
     }
 
     try {
-      const res = await axiosSecure.put(`https://study-hive-server-three.vercel.app/updateNotes/${id}`, updatedNoteData)
+      const res = await axiosSecure.put(`/api/updateNotes/${id}`, updatedNoteData)
 
       if (res.data.modifiedCount > 0) {
         toast.success("Note updated successfully!")
         setTimeout(() => {
-          navigate("/dashboard/manageNotes")
+          router.push("/dashboard/manageNotes")
         }, 1500)
       } else {
         toast.error("No changes made or update failed")
@@ -88,7 +87,7 @@ const UpdateNote = () => {
           <p>We couldn't load the note data. Please try again.</p>
         </div>
         <button
-          onClick={() => navigate("/dashboard/manageNotes")}
+          onClick={() => router.push("/dashboard/manageNotes")}
           className="mt-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded transition-colors"
         >
           Return to Notes
@@ -99,10 +98,7 @@ const UpdateNote = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
-      <Helmet>
-        <title>Dashboard || Update notes</title>
-      </Helmet>
-
+      
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -198,7 +194,7 @@ const UpdateNote = () => {
           <div className="flex justify-between pt-4 border-t border-gray-100">
             <button
               type="button"
-              onClick={() => navigate("/dashboard/manageNotes")}
+              onClick={() => router.push("/dashboard/manageNotes")}
               className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
             >
               Cancel

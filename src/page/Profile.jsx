@@ -1,6 +1,5 @@
 "use client"
 
-import { Helmet } from "react-helmet-async"
 import useAuth from "../hook/useAuth"
 import useRole from "../hook/useRole"
 
@@ -17,10 +16,7 @@ const Profile = () => {
 
   return (
     <div className=" py-8 px-4">
-      <Helmet>
-        <title>Dashboard || Profile</title>
-      </Helmet>
-
+      
       <div className="max-w-3xl mx-auto">
         {/* Header Section */}
         <div className="mb-8">

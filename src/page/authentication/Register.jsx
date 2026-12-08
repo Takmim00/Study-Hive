@@ -1,17 +1,19 @@
+"use client";
+
 import axios from "axios"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useContext, useState } from "react"
-import { Helmet } from "react-helmet-async"
 import { FaEye, FaEyeSlash, FaGithub } from "react-icons/fa"
 import { FaGoogle } from "react-icons/fa6"
-import { Link, useNavigate } from "react-router-dom"
-import { toast, ToastContainer } from "react-toastify"
+import { toast } from "react-toastify"
 import bgImage from "../../assets/authentication.png"
 import signUp from "../../assets/signUp.png"
 import { AuthContext } from "../../provider/AuthProvider"
 
 const Register = () => {
   const { setUser, createUser, googleSignIn, handleGithubLogin, updateUserProfile } = useContext(AuthContext)
-  const navigate = useNavigate()
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -57,13 +59,13 @@ const Register = () => {
             }
             
             axios
-              .post("https://study-hive-server-three.vercel.app/users", userInfo)
+              .post("/api/users", userInfo)
               .then((response) => {
                 const data = response.data
                 if (data.success) {
                   toast.success(data.message)
                   setUser(userInfo)
-                  navigate("/")
+                  router.push("/")
                 } else {
                   toast.error(data.message)
                 }
@@ -90,11 +92,10 @@ const Register = () => {
   const googleLogIngHandler = () => {
     setIsLoading(true)
     googleSignIn()
-      .then((res) => {
-        const redirectTo = location.state?.from || "/"
-        navigate(redirectTo)
+      .then(() => {
+        router.push("/")
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error("Google registration failed. Please try again.")
       })
       .finally(() => {
@@ -105,11 +106,10 @@ const Register = () => {
   const githubLogIngHandler = () => {
     setIsLoading(true)
     handleGithubLogin()
-      .then((res) => {
-        const redirectTo = location.state?.from || "/"
-        navigate(redirectTo)
+      .then(() => {
+        router.push("/")
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error("GitHub registration failed. Please try again.")
       })
       .finally(() => {
@@ -119,10 +119,6 @@ const Register = () => {
 
   return (
     <div className="  ">
-      <Helmet>
-        <title>Study Hive || Register</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} theme="light" />
 
       <div className="container mx-auto px-4 py-12">
         
@@ -296,7 +292,7 @@ const Register = () => {
                 <div className="mt-6 text-center">
                   <p className="text-gray-600">
                     Already have an account?{" "}
-                    <Link to="/login" className="text-purple-600 hover:text-purple-700 font-medium">
+                    <Link href="/login" className="text-purple-600 hover:text-purple-700 font-medium">
                       Sign in here
                     </Link>
                   </p>
@@ -308,14 +304,14 @@ const Register = () => {
                 <div
                   className="absolute inset-0 opacity-20"
                   style={{
-                    backgroundImage: `url(${bgImage})`,
+                    backgroundImage: `url(${bgImage?.src || bgImage})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                   }}
                 ></div>
                 <div className="relative h-full flex flex-col items-center justify-center p-8 z-10">
                   <img
-                    src={signUp || "/placeholder.svg"}
+                    src={signUp?.src || "/placeholder.svg"}
                     alt="Study Hive Registration"
                     className="w-3/4 max-w-xs rounded-xl shadow-lg mb-8"
                   />

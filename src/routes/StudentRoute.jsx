@@ -1,10 +1,20 @@
-import { Navigate } from "react-router-dom";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import useRole from "../hook/useRole";
 
 const StudentRoute = ({ children }) => {
   const [role, isLoading] = useRole();
+  const router = useRouter();
 
-  if (isLoading)
+  useEffect(() => {
+    if (!isLoading && role !== "student") {
+      router.replace("/");
+    }
+  }, [isLoading, role, router]);
+
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="relative w-20 h-20">
@@ -13,8 +23,10 @@ const StudentRoute = ({ children }) => {
         </div>
       </div>
     );
+  }
+
   if (role === "student") return children;
-  return <Navigate to="/" replace="true" />;
+  return null;
 };
 
 export default StudentRoute;

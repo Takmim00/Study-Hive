@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState } from "react"
-import { Helmet } from "react-helmet-async"
 import { toast, ToastContainer } from "react-toastify"
 import Swal from "sweetalert2"
 
@@ -22,7 +23,7 @@ const ViewAllSession = () => {
   } = useQuery({
     queryKey: ["tutor"],
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/tutors`)
+      const { data } = await axios.get(`/api/tutors`)
       return data
     },
   })
@@ -59,7 +60,7 @@ const ViewAllSession = () => {
     const registrationFee = isPaid ? Number(fee) : 0
 
     try {
-      const { data } = await axios.put(`https://study-hive-server-three.vercel.app/tutors/${selectedSession._id}`, {
+      const { data } = await axios.put(`/api/tutors/${selectedSession._id}`, {
         status: "Approved",
         registrationFee,
       })
@@ -83,7 +84,7 @@ const ViewAllSession = () => {
       return
     }
     try {
-      const { data } = await axios.put(`https://study-hive-server-three.vercel.app/tutors/${selectedSession._id}`, {
+      const { data } = await axios.put(`/api/tutors/${selectedSession._id}`, {
         status: "Rejected",
       })
       if (data.modifiedCount > 0) {
@@ -92,7 +93,7 @@ const ViewAllSession = () => {
         toast.error("No changes made or rejection failed")
       }
 
-      await axios.post("https://study-hive-server-three.vercel.app/rejects", {
+      await axios.post("/api/rejects", {
         tutorEmail: selectedSession.email,
         sessionId: selectedSession._id,
         rejectionReason,
@@ -117,7 +118,7 @@ const ViewAllSession = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`https://study-hive-server-three.vercel.app/tutors/${_id}`, {
+        fetch(`/api/tutors/${_id}`, {
           method: "DELETE",
         })
           .then((res) => res.json())
@@ -179,10 +180,7 @@ const ViewAllSession = () => {
 
   return (
     <div className="  p-6">
-      <Helmet>
-        <title>Dashboard | Study Sessions</title>
-      </Helmet>
-      <ToastContainer />
+            <ToastContainer />
 
       {/* Header */}
       <div className="mb-8">

@@ -1,7 +1,9 @@
+"use client";
+
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useRouter, useParams } from "next/navigation";
 import { toast } from "react-toastify";
 import useAuth from "../../hook/useAuth";
 import useAxiosSecure from "../../hook/useAxiosSecure";
@@ -9,7 +11,7 @@ import "./CheckoutForm.css";
 
 const CheckoutForm = ({ session, handlePayment, closeModal }) => {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user } = useAuth();
   const [error, setError] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -105,12 +107,12 @@ const CheckoutForm = ({ session, handlePayment, closeModal }) => {
         };
 
         const res = await axios.post(
-          `https://study-hive-server-three.vercel.app/booked`,
+          `/api/booked`,
           bookingData
         );
         if (res.data.insertedId) {
           toast.success(`${session.sessionTitle} Session Booked Successfully!`);
-          navigate("/dashboard/viewBooked");
+          router.push("/dashboard/viewBooked");
         }
       } catch (err) {
         toast.error("Booking failed. Please try again.");

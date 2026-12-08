@@ -1,91 +1,143 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { ArrowRight, MessageCircleQuestion, Plus } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+const faqs = [
+  {
+    question: "How do I find the right tutor for my needs?",
+    answer:
+      "Browse verified tutor profiles and upcoming study sessions by subject, schedule, and registration fee. Read student reviews on each session page to pick the mentor that fits you best.",
+  },
+  {
+    question: "What subjects are available on StudyHive?",
+    answer:
+      "We cover Mathematics, Physics, Chemistry, Biology, English, Computer Science, Programming, Languages, and standardized exam preparation.",
+  },
+  {
+    question: "Are free study sessions available?",
+    answer:
+      "Yes! Many tutors host free community sessions alongside paid in-depth workshops. Every session card clearly shows whether it is free or paid before you book.",
+  },
+  {
+    question: "Where do I access study materials and personal notes?",
+    answer:
+      "Once you book a session, all tutor-uploaded study materials appear inside your Student Dashboard alongside your personal notes manager.",
+  },
+  {
+    question: "Can I become a tutor on StudyHive?",
+    answer:
+      "Yes. Choose the Tutor role during registration to create study sessions, upload materials, and mentor students directly.",
+  },
+  {
+    question: "What is your cancellation and rescheduling policy?",
+    answer:
+      "You can cancel or reschedule a booked session up to 24 hours before the scheduled start time without any extra charge.",
+  },
+];
 
 const FaqSection = () => {
-  const [activeIndex, setActiveIndex] = useState(null)
-
-  const faqs = [
-    {
-      question: "How do I find the right tutor for my needs?",
-      answer:
-        "You can browse our tutor profiles based on subject, availability, and ratings. We recommend reading reviews from other students and scheduling an initial consultation to ensure a good fit.",
-    },
-    {
-      question: "What subjects do you offer tutoring for?",
-      answer:
-        "We offer tutoring across a wide range of subjects including Mathematics, Science, English, Computer Science, Foreign Languages, History, and Test Preparation for standardized exams.",
-    },
-    {
-      question: "How much does tutoring cost?",
-      answer:
-        "Tutoring rates vary depending on the subject, tutor experience, and session duration. You can view the specific rates on each tutor's profile. We also offer package discounts for booking multiple sessions.",
-    },
-    {
-      question: "Can I change my tutor if I'm not satisfied?",
-      answer:
-        "Yes, we want to ensure you have the best learning experience. If you're not satisfied with your current tutor, you can request a change at any time and we'll help you find a better match.",
-    },
-    {
-      question: "How do online sessions work?",
-      answer:
-        "Online sessions take place through our secure video platform. You'll need a computer with internet access, a webcam, and a microphone. Our platform also includes interactive tools like a digital whiteboard and document sharing.",
-    },
-    {
-      question: "What is your cancellation policy?",
-      answer:
-        "We understand that schedules can change. You can cancel or reschedule a session up to 24 hours before the scheduled time without any charge. Cancellations with less than 24 hours notice may incur a fee.",
-    },
-  ]
-
-  const toggleFaq = (index) => {
-    setActiveIndex(activeIndex === index ? null : index)
-  }
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <div className=" mb-12">
-      <div className="w-11/12  mx-auto">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold">
-            Frequently Asked <span className="text-blue-500">Questions</span>
-          </h2>
-          <div className="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {faqs.map((faq, index) => (
-            <div key={index} className="border rounded-lg shadow-md overflow-hidden">
-              <button
-                className="w-full px-6 py-4 text-left font-medium flex justify-between items-center focus:outline-none"
-                onClick={() => toggleFaq(index)}
-              >
-                <span className="">{faq.question}</span>
-                <svg
-                  className={`w-5 h-5 text-blue-500 transform transition-transform ${
-                    activeIndex === index ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div
-                className={`px-6 pb-4 transition-all duration-300 ${
-                  activeIndex === index ? "max-h-40 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
-                }`}
-              >
-                <p className="text-gray-500">{faq.answer}</p>
-              </div>
+    <section id="faq" className="bg-cream py-16 sm:py-24">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Sticky Editorial Intro */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+            <div>
+              <p className="font-script text-2xl sm:text-3xl text-honey-500 mb-1">
+                Every question answered
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+                Frequently asked questions
+              </h2>
+              <p className="text-sm sm:text-base text-ink-secondary mt-3 leading-relaxed">
+                Everything you need to know about joining sessions, booking
+                verified tutors, and organizing your study materials.
+              </p>
             </div>
-          ))}
+
+            {/* Soft Support Card */}
+            <div className="rounded-3xl bg-icebg p-6 space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-white text-royal-600 flex items-center justify-center shadow-soft">
+                <MessageCircleQuestion className="w-5 h-5" />
+              </div>
+              <p className="font-display text-base font-bold text-ink">
+                Still have a specific question?
+              </p>
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                Our support team is always happy to help you find the right
+                session or tutor.
+              </p>
+              <Link
+                href="/support"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-royal-600 hover:text-royal-700 pt-1 transition-colors"
+              >
+                Visit Help Center
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Smoothly Animated Accordion Items */}
+          <div className="lg:col-span-7 space-y-3.5">
+            {faqs.map((faq, index) => {
+              const isOpen = activeIndex === index;
+              return (
+                <div
+                  key={faq.question}
+                  className={`rounded-2xl bg-white transition-all duration-300 ${
+                    isOpen
+                      ? "shadow-card ring-1 ring-royal-100"
+                      : "shadow-soft hover:shadow-card"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveIndex((prev) => (prev === index ? null : index))
+                    }
+                    aria-expanded={isOpen}
+                    className="w-full px-6 py-5 text-left flex items-center justify-between gap-4"
+                  >
+                    <span className="font-display text-sm sm:text-base font-bold text-ink">
+                      {faq.question}
+                    </span>
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                        isOpen
+                          ? "bg-royal-600 text-white rotate-45"
+                          : "bg-royal-50 text-royal-600 rotate-0"
+                      }`}
+                    >
+                      <Plus className="w-4 h-4" />
+                    </span>
+                  </button>
+
+                  {/* Smooth in-place CSS Grid expand/collapse animation */}
+                  <div
+                    className={`grid transition-all duration-300 ease-in-out ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-6 pb-5 text-sm text-ink-secondary leading-relaxed">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
-
-        
       </div>
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default FaqSection
+export default FaqSection;

@@ -1,8 +1,9 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState } from "react"
-import { Helmet } from "react-helmet-async"
-import { useNavigate } from "react-router-dom"
+import { useRouter } from "next/navigation";
 import { ToastContainer } from "react-toastify"
 import Swal from "sweetalert2"
 import useAuth from "../../hook/useAuth"
@@ -16,7 +17,7 @@ const ViewMaterials = () => {
   const [sortOption, setShowSortOption] = useState("newest")
   const [showSortDropdown, setShowSortDropdown] = useState(false)
   const [activeTab, setActiveTab] = useState("materials")
-  const navigate = useNavigate()
+  const router = useRouter()
 
   // Fetch materials data
   const {
@@ -27,7 +28,7 @@ const ViewMaterials = () => {
     queryKey: ["materials", user?.email],
     enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/veiwMetarial?email=${user?.email}`)
+      const { data } = await axios.get(`/api/veiwMetarial?email=${user?.email}`)
       return data
     },
   })
@@ -41,7 +42,7 @@ const ViewMaterials = () => {
     queryKey: ["sessions", user?.email],
     enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/veiwSession/${user?.email}`)
+      const { data } = await axios.get(`/api/veiwSession/${user?.email}`)
       return data
     },
   })
@@ -95,7 +96,7 @@ const ViewMaterials = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`https://study-hive-server-three.vercel.app/veiwMetarial/${id}`, {
+        fetch(`/api/veiwMetarial/${id}`, {
           method: "DELETE",
         })
           .then((res) => res.json())
@@ -125,7 +126,7 @@ const ViewMaterials = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`https://study-hive-server-three.vercel.app/tutors/${id}`, {
+        fetch(`/api/tutors/${id}`, {
           method: "DELETE",
         })
           .then((res) => res.json())
@@ -161,7 +162,7 @@ const ViewMaterials = () => {
 
   // Navigation handler
   const handleUpdateSession = (id) => {
-    navigate(`updateMetarials/${id}`)
+    router.push(`/dashboard/viewMaterials/updateMetarials/${id}`)
   }
 
   // Format date function
@@ -189,10 +190,7 @@ const ViewMaterials = () => {
 
   return (
     <div className="pb-12">
-      <Helmet>
-        <title>Dashboard | View Materials</title>
-      </Helmet>
-      <ToastContainer />
+            <ToastContainer />
 
       {/* Header Section */}
       <div className="mb-8">

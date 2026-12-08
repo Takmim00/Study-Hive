@@ -1,3 +1,7 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AiFillHome } from "react-icons/ai";
 import { FaBars, FaBook, FaList, FaUsers } from "react-icons/fa6";
@@ -8,17 +12,24 @@ import {
   MdOutlineLightMode,
   MdSpaceDashboard,
 } from "react-icons/md";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import logo from "../assets/studyHive.png";
 import useAuth from "../hook/useAuth";
 import useRole from "../hook/useRole";
 
-const Dashboard = () => {
+const Dashboard = ({ children }) => {
   const { logOut } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const pathname = usePathname();
   const [role, isLoading] = useRole();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [theme, setTheme] = useState("light");
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      setTheme(savedTheme);
+    }
+  }, []);
 
   useEffect(() => {
     document.body.className = theme === "dark" ? "dark-theme" : "light-theme";
@@ -38,13 +49,13 @@ const Dashboard = () => {
   }
 
   const handleLogOut = () => {
-    logOut();
-    navigate("/")
-      .then(() => {})
+    logOut()
+      .then(() => {
+        router.push("/");
+      })
       .catch((err) => console.error(err));
   };
 
-  // Group navigation items by section
   const navSections = {
     admin: [
       {
@@ -135,7 +146,7 @@ const Dashboard = () => {
 
       {/* Sidebar */}
       <div
-        className={`fixed lg:static top-0 left-0 z-50  w-72 max-w-[18rem]  flex flex-col transform ${
+        className={`fixed lg:static top-0 left-0 z-50 w-72 max-w-[18rem] flex flex-col transform ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } transition-transform duration-300 lg:translate-x-0 ${
           theme === "dark"
@@ -147,9 +158,9 @@ const Dashboard = () => {
         <div className="relative overflow-hidden">
           <div className="absolute inset-0 bg-blue-500 opacity-10 rounded-br-[100px]"></div>
           <div className="relative p-5 flex flex-col">
-            <Link to="/" className="flex items-center gap-2 mb-4">
+            <Link href="/" className="flex items-center gap-2 mb-4">
               <img
-                src={logo || "/placeholder.svg"}
+                src={logo?.src || "/studyHive.png"}
                 alt="StudyHive Logo"
                 className="h-10"
               />
@@ -167,7 +178,8 @@ const Dashboard = () => {
                     : "bg-blue-50 text-blue-600"
                 }`}
               >
-                {role?.charAt(0)?.toUpperCase() + role?.slice(1)} Account
+                {role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : "User"}{" "}
+                Account
               </div>
               <button
                 onClick={toggleTheme}
@@ -199,13 +211,14 @@ const Dashboard = () => {
               Main Navigation
             </div>
             <ul className="space-y-1">
-              {navSections[role]?.map((item, index) => (
-                <li key={index}>
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) => `
-                      flex items-center px-4 py-1.5 rounded-lg transition-all duration-200
-                      ${
+              {navSections[role]?.map((item, index) => {
+                const isActive = pathname === item.to;
+                return (
+                  <li key={index}>
+                    <Link
+                      href={item.to}
+                      onClick={() => setIsSidebarOpen(false)}
+                      className={`flex items-center px-4 py-1.5 rounded-lg transition-all duration-200 ${
                         isActive
                           ? theme === "dark"
                             ? "bg-gray-700 text-blue-400"
@@ -213,25 +226,25 @@ const Dashboard = () => {
                           : theme === "dark"
                           ? "text-gray-300 hover:bg-gray-700 hover:text-white"
                           : "text-gray-700 hover:bg-gray-100"
-                      }
-                    `}
-                  >
-                    <span className="flex items-center justify-center w-8 h-8">
-                      {item.icon}
-                    </span>
-                    <span className="ml-3">{item.label}</span>
-                    {item.to.includes("Dashboard") && (
-                      <span
-                        className={`ml-auto px-1.5 py-0.5 text-xs rounded-full ${
-                          theme === "dark" ? "bg-gray-600" : "bg-blue-100"
-                        }`}
-                      >
-                        Home
+                      }`}
+                    >
+                      <span className="flex items-center justify-center w-8 h-8">
+                        {item.icon}
                       </span>
-                    )}
-                  </NavLink>
-                </li>
-              ))}
+                      <span className="ml-3">{item.label}</span>
+                      {item.to.includes("Dashboard") && (
+                        <span
+                          className={`ml-auto px-1.5 py-0.5 text-xs rounded-full ${
+                            theme === "dark" ? "bg-gray-600" : "bg-blue-100"
+                          }`}
+                        >
+                          Home
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -245,13 +258,14 @@ const Dashboard = () => {
               General
             </div>
             <ul className="space-y-1">
-              {navSections.common.map((item, index) => (
-                <li key={index}>
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) => `
-                      flex items-center px-4 py-1.5 rounded-lg transition-all duration-200
-                      ${
+              {navSections.common.map((item, index) => {
+                const isActive = pathname === item.to;
+                return (
+                  <li key={index}>
+                    <Link
+                      href={item.to}
+                      onClick={() => setIsSidebarOpen(false)}
+                      className={`flex items-center px-4 py-1.5 rounded-lg transition-all duration-200 ${
                         isActive
                           ? theme === "dark"
                             ? "bg-gray-700 text-blue-400"
@@ -259,16 +273,16 @@ const Dashboard = () => {
                           : theme === "dark"
                           ? "text-gray-300 hover:bg-gray-700 hover:text-white"
                           : "text-gray-700 hover:bg-gray-100"
-                      }
-                    `}
-                  >
-                    <span className="flex items-center justify-center w-8 h-8">
-                      {item.icon}
-                    </span>
-                    <span className="ml-3">{item.label}</span>
-                  </NavLink>
-                </li>
-              ))}
+                      }`}
+                    >
+                      <span className="flex items-center justify-center w-8 h-8">
+                        {item.icon}
+                      </span>
+                      <span className="ml-3">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
@@ -306,7 +320,7 @@ const Dashboard = () => {
         }`}
         style={{ height: "100vh" }}
       >
-        <Outlet />
+        {children}
       </div>
 
       {isSidebarOpen && (

@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState, useRef } from "react"
 import { ToastContainer } from "react-toastify"
-import { Helmet } from "react-helmet-async"
 import useAuth from "../../hook/useAuth"
 import useAxiosSecure from "../../hook/useAxiosSecure"
 import UserDataRow from "./UserDataRow"
@@ -81,10 +82,7 @@ const ViewUser = () => {
 
   return (
     <div className=" min-h-screen p-6">
-      <Helmet>
-        <title>Dashboard | User Management</title>
-      </Helmet>
-      <ToastContainer />
+            <ToastContainer />
 
       {/* Header */}
       <div className="mb-8">

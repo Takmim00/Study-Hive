@@ -1,3 +1,5 @@
+"use client";
+
 import { FileText, Video, AlertCircle, MessageCircle, Phone, Mail, Clock, Search, ChevronRight } from "lucide-react"
 
 const Support = () => {

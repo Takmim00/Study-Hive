@@ -1,14 +1,15 @@
+"use client";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import useAuth from "../../hook/useAuth";
 
 const ManageNote = () => {
   const { user, loading } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedNotes, setExpandedNotes] = useState({});
@@ -19,7 +20,7 @@ const ManageNote = () => {
     enabled: !loading && !!user?.email,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/veiwNotes?email=${user?.email}`
+        `/api/veiwNotes?email=${user?.email}`
       );
       return data;
     },
@@ -43,7 +44,7 @@ const ManageNote = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        fetch(`https://study-hive-server-three.vercel.app/notes/${_id}`, {
+        fetch(`/api/notes/${_id}`, {
           method: "DELETE",
         })
           .then((res) => res.json())
@@ -62,7 +63,7 @@ const ManageNote = () => {
   };
 
   const handleUpdate = (id) => {
-    navigate(`updateNotes/${id}`);
+    router.push(`/dashboard/manageNotes/updateNotes/${id}`);
   };
 
   // Filter and sort notes
@@ -107,10 +108,7 @@ const ManageNote = () => {
 
   return (
     <div className="  pb-12">
-      <Helmet>
-        <title>Manage Notes | Study Hive</title>
-      </Helmet>
-      
+            
       {/* Header */}
       <div className="bg-white shadow-sm py-6 px-4 mb-6">
         <div className="max-w-7xl mx-auto">
@@ -142,7 +140,7 @@ const ManageNote = () => {
 
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <button
-              onClick={() => navigate("/dashboard/createNote")}
+              onClick={() => router.push("/dashboard/createNote")}
               className="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -283,7 +281,7 @@ const ManageNote = () => {
             <button
               onClick={() => {
                 setSearchTerm("");
-                navigate("/dashboard/createNotes");
+                router.push("/dashboard/createNotes");
               }}
               className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >

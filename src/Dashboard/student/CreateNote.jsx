@@ -1,12 +1,13 @@
+"use client";
+
 import axios from "axios";
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import useAuth from "../../hook/useAuth";
 
 const CreateNote = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [title, setTitle] = useState("");
@@ -32,14 +33,14 @@ const CreateNote = () => {
 
     try {
       const { data } = await axios.post(
-        "https://study-hive-server-three.vercel.app/notes",
+        "/api/notes",
         noteData
       );
 
       if (data.insertedId) {
         toast.success("Note added successfully!");
         setTimeout(() => {
-          navigate("/dashboard/manageNotes");
+          router.push("/dashboard/manageNotes");
         }, 1500);
       } else {
         toast.error("Failed to add the note.");
@@ -53,10 +54,7 @@ const CreateNote = () => {
 
   return (
     <div className=" min-h-screen pb-12">
-      <Helmet>
-        <title>Create Notes | Study Hive</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
       
       {/* Header */}
       <div className="bg-white shadow-sm py-6 px-4 mb-8">
@@ -187,7 +185,7 @@ const CreateNote = () => {
         {/* Quick Actions */}
         <div className="mt-6 flex flex-wrap gap-4 justify-center">
           <button 
-            onClick={() => navigate("/dashboard/manageNotes")}
+            onClick={() => router.push("/dashboard/manageNotes")}
             className="flex items-center px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">

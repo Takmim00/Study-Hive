@@ -1,9 +1,11 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { FaEye, FaEyeSlash, FaGithub } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa6";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import bgImage from "../../assets/authentication.png";
 import loginImage from "../../assets/loginImage.png";
 import { AuthContext } from "../../provider/AuthProvider";
@@ -11,10 +13,17 @@ import { AuthContext } from "../../provider/AuthProvider";
 const Login = () => {
   const { userLogin, googleSignIn, handleGithubLogin } =
     useContext(AuthContext);
-  const location = useLocation();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  const getRedirectPath = () => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("redirect") || "/";
+    }
+    return "/";
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -24,14 +33,11 @@ const Login = () => {
 
     setIsLoading(true);
     userLogin(email, password)
-      .then((res) => {
-        console.log(location.state);
-        const redirectTo =
-           location.state?.from || "/";
-        navigate(redirectTo, { replace: true });
+      .then(() => {
+        router.replace(getRedirectPath());
         toast.success("Login successful!");
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error("No account found with this email. Please register.");
       })
       .finally(() => {
@@ -42,13 +48,11 @@ const Login = () => {
   const googleLogIngHandler = () => {
     setIsLoading(true);
     googleSignIn()
-      .then((res) => {
-        const redirectTo =
-          location.state?.from?.pathname || location.state?.from || "/";
-        navigate(redirectTo, { replace: true });
+      .then(() => {
+        router.replace(getRedirectPath());
         toast.success("Google login successful!");
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error("Google login failed. Please try again.");
       })
       .finally(() => {
@@ -59,13 +63,11 @@ const Login = () => {
   const githubLogIngHandler = () => {
     setIsLoading(true);
     handleGithubLogin()
-      .then((res) => {
-        const redirectTo =
-          location.state?.from?.pathname || location.state?.from || "/";
-        navigate(redirectTo, { replace: true });
+      .then(() => {
+        router.replace(getRedirectPath());
         toast.success("GitHub login successful!");
       })
-      .catch((err) => {
+      .catch(() => {
         toast.error("GitHub login failed. Please try again.");
       })
       .finally(() => {
@@ -75,10 +77,6 @@ const Login = () => {
 
   return (
     <div className="  ">
-      <ToastContainer position="top-right" autoClose={3000} theme="light" />
-      <Helmet>
-        <title>Study Hive || Login</title>
-      </Helmet>
 
       <div className="container mx-auto px-4 py-12 flex flex-col items-center">
         {/* Main Content */}
@@ -89,13 +87,13 @@ const Login = () => {
               <div className="md:w-1/2 relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-cyan-600/30 z-10"></div>
                 <img
-                  src={bgImage || "/placeholder.svg"}
+                  src={bgImage?.src || "/placeholder.svg"}
                   alt="Background"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 flex items-center justify-center z-20">
                   <img
-                    src={loginImage || "/placeholder.svg"}
+                    src={loginImage?.src || "/placeholder.svg"}
                     alt="Study Hive"
                     className="w-2/3 max-w-xs rounded-2xl shadow-lg"
                   />
@@ -230,7 +228,7 @@ const Login = () => {
                   <p className="text-gray-600">
                     New to Study Hive?{" "}
                     <Link
-                      to="/register"
+                      href="/register"
                       className="text-purple-400 hover:text-purple-300 font-medium"
                     >
                       Create an account

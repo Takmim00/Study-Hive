@@ -1,3 +1,5 @@
+"use client";
+
 import axios from "axios";
 import {
   createUserWithEmailAndPassword,
@@ -52,7 +54,7 @@ const AuthProvider = ({ children }) => {
         
 
         return axios
-          .post("https://study-hive-server-three.vercel.app/users", userInfo)
+          .post("/api/users", userInfo)
           .then((response) => {
             const data = response.data;
             if (data.success) {
@@ -85,7 +87,7 @@ const AuthProvider = ({ children }) => {
         };
 
         return axios
-          .post("https://study-hive-server-three.vercel.app/users", userInfo)
+          .post("/api/users", userInfo)
           .then((response) => {
             const data = response.data;
             if (data.success) {

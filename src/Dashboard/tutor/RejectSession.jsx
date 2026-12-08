@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
 
 const RejectSession = () => {
   const [sessionsWithRejects, setSessionsWithRejects] = useState([]);
@@ -10,7 +11,7 @@ const RejectSession = () => {
     queryKey: ["reject"],
     queryFn: async () => {
       const { data } = await axios.get(
-        "https://study-hive-server-three.vercel.app/rejects"
+        "/api/rejects"
       );
       return data;
     },
@@ -20,7 +21,7 @@ const RejectSession = () => {
     queryKey: ["tutors"],
     queryFn: async () => {
       const { data } = await axios.get(
-        "https://study-hive-server-three.vercel.app/tutors"
+        "/api/tutors"
       );
       return data;
     },
@@ -52,10 +53,7 @@ const RejectSession = () => {
 
   return (
     <div className="w-11/12 mx-auto">
-      <Helmet>
-        <title>Dashboard || Reject Dashboard</title>
-      </Helmet>
-      <div className="my-4">
+            <div className="my-4">
         <h2 className="text-2xl font-bold mb-6 text-center">
           All <span className="text-blue-600">Reject</span>
         </h2>

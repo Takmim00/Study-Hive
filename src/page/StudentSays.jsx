@@ -1,66 +1,163 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, BadgeCheck, Star } from "lucide-react";
+import { useState } from "react";
+
+const testimonials = [
+  {
+    id: 1,
+    name: "Alex Johnson",
+    role: "Calculus & Physics Student",
+    quote:
+      "I went from dreading complex calculus problems to genuinely enjoying them. The boost in my confidence and grades has been incredible.",
+  },
+  {
+    id: 2,
+    name: "Sarah Lee",
+    role: "Computer Science Undergrad",
+    quote:
+      "Having live study sessions, shared slides, and personal notes in one calm workspace helped me ace my final exams.",
+  },
+  {
+    id: 3,
+    name: "Mark Wilson",
+    role: "SAT & Exam Prep Learner",
+    quote:
+      "Flexible scheduling and thoughtful tutor feedback made it easy to stay consistent alongside a busy school week.",
+  },
+  {
+    id: 4,
+    name: "Emily Chen",
+    role: "Biology & Chemistry Student",
+    quote:
+      "The personalized support from verified tutors made all the difference in how prepared I feel walking into exams.",
+  },
+];
+
 const StudentSays = () => {
-  const testimonials = [
-    {
-      id: 1,
-      name: "Alex Johnson",
-      quote:
-        "This platform helped me improve my math skills tremendously! Highly recommend.",
-    },
-    {
-      id: 2,
-      name: "Sarah Lee",
-      quote: "The tutors are knowledgeable and friendly. I aced my exams!",
-    },
-    {
-      id: 3,
-      name: "Mark Wilson",
-      quote: "Great learning experience with flexible scheduling options.",
-    },
-    {
-      id: 4,
-      name: "Emily Chen",
-      quote:
-        "The personalized attention from tutors made all the difference in my studies.",
-    },
-  ];
+  const [index, setIndex] = useState(0);
+  const active = testimonials[index];
+
+  const handlePrev = () => {
+    setIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
+  };
+
+  const handleNext = () => {
+    setIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
+  };
 
   return (
-    <div className=" mb-12">
-      <div className="w-11/12  mx-auto">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold">
-            What Our <span className="text-blue-500">Students Say</span>
-          </h2>
-          <div className="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {testimonials.map((testimonial) => (
-            <div
-              key={testimonial.id}
-              className="border p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
-            >
-              <div className="mb-4">
-                <svg
-                  className="w-8 h-8 text-blue-200 mb-2"
-                  fill="currentColor"
-                  viewBox="0 0 32 32"
-                  aria-hidden="true"
-                >
-                  <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36c0 5.088 3.072 8.064 6.624 8.064 3.36 0 5.856-2.688 5.856-5.856 0-3.168-2.208-5.472-5.088-5.472-.576 0-1.344.096-1.536.192.48-3.264 3.552-7.104 6.624-9.024L9.352 4zm16.512 0c-4.8 3.456-8.256 9.12-8.256 15.36 0 5.088 3.072 8.064 6.624 8.064 3.264 0 5.856-2.688 5.856-5.856 0-3.168-2.304-5.472-5.184-5.472-.576 0-1.248.096-1.44.192.48-3.264 3.456-7.104 6.528-9.024L25.864 4z" />
-                </svg>
-                <p className="text-gray-500">{testimonial.quote}</p>
-              </div>
-              <div className="border-t border-gray-100 pt-4">
-                <p className="font-medium ">
-                  - {testimonial.name}
-                </p>
+    <section className="bg-cream py-16 sm:py-20">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Warm Photograph with Subtle Tilted Accent Layer */}
+          <div className="lg:col-span-6">
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute inset-2 rounded-[2.25rem] bg-honey-100/80 -rotate-2"
+              />
+              <div className="relative rounded-[2.25rem] overflow-hidden shadow-card aspect-[4/3]">
+                <img
+                  src="/images/student-mentor.jpg"
+                  alt="Student attending a live online tutoring session"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Right Heading + Floating Review Carousel Card */}
+          <div className="lg:col-span-6 space-y-6">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+              Trusted by learners who want both{" "}
+              <span className="text-honey-500 underline decoration-honey-400/50 decoration-4 underline-offset-4">
+                confidence and results
+              </span>
+            </h2>
+
+            <div
+              key={active.id}
+              className="rounded-3xl bg-white shadow-card p-7 sm:p-8 relative transition-all duration-300"
+            >
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="flex items-center gap-1 text-honey-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-royal-50 text-royal-700 text-[11px] font-semibold">
+                  <BadgeCheck className="w-3.5 h-3.5 text-royal-600" />
+                  Verified Review
+                </span>
+              </div>
+
+              <p className="text-base sm:text-lg text-ink leading-relaxed font-medium min-h-[84px]">
+                &ldquo;{active.quote}&rdquo;
+              </p>
+
+              <div className="mt-6 pt-4 border-t border-line/70 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-royal-50 text-royal-700 font-display text-xs font-bold flex items-center justify-center shrink-0">
+                    {active.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
+                  </div>
+                  <div>
+                    <p className="font-display text-sm font-bold text-ink">
+                      {active.name}
+                    </p>
+                    <p className="text-xs text-ink-muted">{active.role}</p>
+                  </div>
+                </div>
+                <span className="font-serif text-4xl leading-none text-honey-400/70 select-none">
+                  &rdquo;
+                </span>
+              </div>
+            </div>
+
+            {/* Controls + Interactive Dot Indicators */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous testimonial"
+                  className="w-10 h-10 rounded-full bg-ink hover:bg-royal-600 text-white flex items-center justify-center transition-colors shadow-soft"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next testimonial"
+                  className="w-10 h-10 rounded-full bg-ink hover:bg-royal-600 text-white flex items-center justify-center transition-colors shadow-soft"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {testimonials.map((t, i) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-label={`View review ${i + 1}`}
+                    onClick={() => setIndex(i)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      i === index
+                        ? "w-7 bg-royal-600"
+                        : "w-2 bg-royal-100 hover:bg-royal-400"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

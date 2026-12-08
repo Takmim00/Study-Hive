@@ -1,31 +1,27 @@
-import { Helmet } from "react-helmet-async";
+"use client";
+
+import Achievement from "./Achievement";
 import AllTutor from "./AllTutor";
 import Banner from "./Banner";
-import StudySession from "./StudySession";
 import Blog from "./Blog";
-import StudentSays from "./StudentSays";
-import HowWorks from "./HowWorks";
 import Faq from "./Faq";
-import Achievement from "./Achievement";
-
-
+import HowWorks from "./HowWorks";
+import StudentSays from "./StudentSays";
+import StudySession from "./StudySession";
 
 const Home = () => {
-    return (
-        <div>
-            <Helmet>
-                <title>Study Hive || Home</title>
-            </Helmet>
-            <Banner/>
-            <StudySession/>
-            <AllTutor/>
-            <StudentSays/>
-            <HowWorks/>
-            <Blog/>
-            <Faq/>
-            <Achievement/>
-        </div>
-    );
+  return (
+    <div className="bg-cream text-ink overflow-x-hidden">
+      <Banner />
+      <Blog />
+      <StudySession />
+      <HowWorks />
+      <AllTutor />
+      <StudentSays />
+      <Faq />
+      <Achievement />
+    </div>
+  );
 };
 
 export default Home;

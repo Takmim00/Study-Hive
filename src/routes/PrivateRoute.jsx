@@ -1,12 +1,21 @@
-import { Navigate, useLocation } from "react-router-dom";
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import useAuth from "../hook/useAuth";
 
 const PrivateRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
 
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace(`/login?redirect=${encodeURIComponent(pathname || "/")}`);
+    }
+  }, [loading, user, router, pathname]);
 
-  if (loading)
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <div className="relative w-20 h-20">
@@ -15,10 +24,13 @@ const PrivateRoute = ({ children }) => {
         </div>
       </div>
     );
+  }
+
   if (user) {
     return children;
   }
-  return <Navigate state={location.pathname} to="/login"></Navigate>;
+
+  return null;
 };
 
 export default PrivateRoute;

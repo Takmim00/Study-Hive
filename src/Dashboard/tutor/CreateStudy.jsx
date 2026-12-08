@@ -1,13 +1,14 @@
+"use client";
+
 import { useEffect, useState } from "react"
-import { Helmet } from "react-helmet-async"
-import { useNavigate } from "react-router-dom"
+import { useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify"
 import useAuth from "../../hook/useAuth"
 import useAxiosPublic from "../../hook/useAxiosPublic"
 import useAxiosSecure from "../../hook/useAxiosSecure"
 import useRole from "../../hook/useRole"
 
-const image_hosting_key = import.meta.env.VITE_IMAGE_API
+const image_hosting_key = process.env.NEXT_PUBLIC_IMAGE_API
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`
 
 const CreateStudy = () => {
@@ -15,7 +16,7 @@ const CreateStudy = () => {
   const { user } = useAuth()
   const axiosPublic = useAxiosPublic()
   const axiosSecure = useAxiosSecure()
-  const navigate = useNavigate()
+  const router = useRouter()
   const [previewImage, setPreviewImage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [currentStep, setCurrentStep] = useState(1)
@@ -110,12 +111,12 @@ const CreateStudy = () => {
       }
 
       // Send the data to the server
-      const res = await axiosSecure.post("https://study-hive-server-three.vercel.app/tutors", tutorData)
+      const res = await axiosSecure.post("/api/tutors", tutorData)
 
       if (res.data.insertedId) {
         toast.success("Session created successfully!")
         setTimeout(() => {
-          navigate("/dashboard/viewSession")
+          router.push("/dashboard/viewSession")
         }, 2000)
       }
     } catch (err) {
@@ -157,10 +158,7 @@ const CreateStudy = () => {
 
   return (
     <div className=" py-8 px-4">
-      <Helmet>
-        <title>Dashboard | Create Study Session</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="max-w-5xl mx-auto">
         {/* Header */}

@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState, useEffect } from "react"
-import { Helmet } from "react-helmet-async"
 import { FiSearch, FiUpload, FiX, FiFilter, FiClock, FiCalendar, FiBook, FiCheckCircle, FiAlertCircle } from "react-icons/fi"
 import useAuth from "../../hook/useAuth"
 import UploadMetarialModal from "../../modal/UploadMetarialModal"
@@ -20,7 +21,7 @@ const UploadMetarial = () => {
     enabled: !loading && !!user?.email,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/veiwSession/${user?.email}`
+        `/api/veiwSession/${user?.email}`
       )
       return data
     },
@@ -82,10 +83,7 @@ const UploadMetarial = () => {
 
   return (
     <div className=" py-8 px-4">
-      <Helmet>
-        <title>Dashboard | Upload Material</title>
-      </Helmet>
-      
+            
       {/* Header Section */}
       <div className="max-w-7xl mx-auto mb-10">
         <h1 className="text-3xl font-bold  mb-2 text-center">

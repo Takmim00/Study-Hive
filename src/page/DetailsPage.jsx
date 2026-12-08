@@ -1,7 +1,9 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useRouter, useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import useAuth from "../hook/useAuth";
@@ -89,7 +91,7 @@ const DetailsPage = () => {
   const [role, isRoleLoading] = useRole();
   const { user } = useAuth();
   const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
 
@@ -98,7 +100,7 @@ const DetailsPage = () => {
     enabled: !!id,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/tutors/${id}`
+        `/api/tutors/${id}`
       );
       return data;
     },
@@ -109,7 +111,7 @@ const DetailsPage = () => {
     enabled: !!id,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/review/session/${id}`
+        `/api/review/session/${id}`
       );
       return data;
     },
@@ -131,7 +133,7 @@ const DetailsPage = () => {
 
   const handleBookingClick = () => {
     if (!user) {
-      navigate("/login");
+      router.push("/login");
       return;
       
     }
@@ -165,7 +167,7 @@ const DetailsPage = () => {
       };
 
       if (session.registrationFee > 0) {
-        navigate("/", {
+        router.push("/", {
           state: {
             bookingData,
             amount: session.registrationFee,
@@ -173,12 +175,12 @@ const DetailsPage = () => {
         });
       } else {
         const res = await axios.post(
-          `https://study-hive-server-three.vercel.app/booked`,
+          `/api/booked`,
           bookingData
         );
         if (res.data.insertedId) {
           toast.success(`${session.sessionTitle} Session is Booked`);
-          navigate("/dashboard/viewBooked");
+          router.push("/dashboard/viewBooked");
         }
       }
     } catch (err) {
@@ -208,13 +210,13 @@ const DetailsPage = () => {
       };
 
       const res = await axios.post(
-        `https://study-hive-server-three.vercel.app/booked`,
+        `/api/booked`,
         bookingData
       );
       if (res.data.insertedId) {
         toast.success(`${session.sessionTitle} Session is Booked`);
         setIsPurchaseModalOpen(false);
-        navigate("/dashboard/viewBooked");
+        router.push("/dashboard/viewBooked");
       }
     } catch (err) {
       toast.error("Booking failed. Please try again.");
@@ -234,7 +236,7 @@ const DetailsPage = () => {
       <ToastContainer position="top-right" autoClose={3000} />
       <div className="max-w-6xl mx-auto px-4 py-8">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => router.back()}
           className="flex items-center text-blue-600 hover:text-blue-800 mb-6 transition-colors"
         >
           <svg

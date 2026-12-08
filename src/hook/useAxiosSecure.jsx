@@ -1,41 +1,51 @@
+"use client";
+
 import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import useAuth from "./useAuth";
 
 const axiosSecure = axios.create({
-  baseURL: "https://study-hive-server-three.vercel.app",
+  baseURL: "/api",
 });
+
 const useAxiosSecure = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { logOut } = useAuth();
-  axiosSecure.interceptors.request.use(
-    function (config) {
-      const token = localStorage.getItem("access-token");
-      config.headers.authorization = `Bearer ${token}`;
-      return config;
-    },
-    function (error) {
-      return Promise.reject(error);
-    }
-  );
 
   useEffect(() => {
-    axiosSecure.interceptors.response.use(
-      (res) => {
-        return res;
+    const reqInterceptor = axiosSecure.interceptors.request.use(
+      function (config) {
+        if (typeof window !== "undefined") {
+          const token = localStorage.getItem("access-token");
+          if (token) {
+            config.headers.authorization = `Bearer ${token}`;
+          }
+        }
+        return config;
       },
+      function (error) {
+        return Promise.reject(error);
+      }
+    );
+
+    const resInterceptor = axiosSecure.interceptors.response.use(
+      (res) => res,
       async (error) => {
-        if (error.response.status === 401 || error.response.status === 403) {
-          // logout
-          logOut();
-          // navigate to login
-          navigate("/login");
+        const status = error?.response?.status;
+        if (status === 401 || status === 403) {
+          await logOut();
+          router.push("/login");
         }
         return Promise.reject(error);
       }
     );
-  }, [logOut, navigate]);
+
+    return () => {
+      axiosSecure.interceptors.request.eject(reqInterceptor);
+      axiosSecure.interceptors.response.eject(resInterceptor);
+    };
+  }, [logOut, router]);
 
   return axiosSecure;
 };

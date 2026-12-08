@@ -1,336 +1,247 @@
-import { useContext, useEffect, useState } from "react";
-import { MdDarkMode, MdOutlineLightMode } from "react-icons/md";
-import { Link, NavLink } from "react-router-dom";
+"use client";
+
+import {
+  ArrowRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useContext, useEffect, useRef, useState } from "react";
 import logo from "../../assets/studyHive.png";
 import useRole from "../../hook/useRole";
 import { AuthContext } from "../../provider/AuthProvider";
 
+const navItems = [
+  { label: "Home", href: "/" },
+  { label: "Courses", href: "/course" },
+  { label: "Tutors", href: "/tutor" },
+  { label: "Support", href: "/support" },
+];
 
 const Navbar = () => {
-  const { user, logOut, loading } = useContext(AuthContext);
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const { user, logOut } = useContext(AuthContext);
   const [role, isLoading] = useRole();
-
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
-    document.body.className = theme === "dark" ? "dark-theme" : "light-theme";
-    localStorage.setItem("theme", theme);
-    document.documentElement.setAttribute(
-      "data-theme",
-      theme === "dark" ? "dark" : "light"
-    );
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
-  };
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogOut = () => {
-    logOut()
-      .then(() => {})
-      .catch((err) => console.error(err));
+    setProfileOpen(false);
+    setMobileOpen(false);
+    logOut().catch((err) => console.error(err));
   };
 
-  // Active link style
-  const activeStyle =
-    "bg-primary/10 text-primary font-medium border-b-2 border-primary";
-  const normalStyle = "hover:bg-base-200 transition-all duration-300";
+  const dashboardHref =
+    role === "admin"
+      ? "/dashboard/adminDashboard"
+      : role === "tutor"
+      ? "/dashboard/tutorDashboard"
+      : "/dashboard/studentDashboard";
 
-  // if (loading) {
-  //   return (
-  //     <div className="flex justify-center items-center h-16">
-  //       <div className="loading loading-spinner loading-lg text-blue-500"></div>
-  //     </div>
-  //   );
-  // }
   return (
-    <div className="sticky top-0 z-50 backdrop-blur-md bg-base-100/80 dark:bg-base-300/80 border-b border-base-200 dark:border-base-700">
-      <div className="navbar md:w-11/12 mx-auto ">
-        {/* Logo Section */}
-        <div className="navbar-start">
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="avatar">
-              <div className="md:w-10 md:h-10 w-8 h-8 rounded-full ring ring-primary ring-offset-base-100 md:ring-offset-2 overflow-hidden group-hover:scale-105 transition-transform duration-300">
-                <img
-                  src={logo || "/placeholder.svg"}
-                  alt="StudyHive"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col">
-              <span className="md:text-xl text-sm font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                StudyHive
-              </span>
-              <span className="text-xs -mt-1 text-base-content/70 hidden sm:inline-block">
-                Learn Together, Grow Together
-              </span>
-            </div>
-          </Link>
-        </div>
+    <header className="sticky top-0 z-50 bg-cream/90 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-[76px] flex items-center justify-between gap-6">
+        {/* Left: Brand */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0">
+          <img
+            src={logo?.src || "/studyHive.png"}
+            alt="StudyHive"
+            className="w-9 h-9 rounded-xl object-contain"
+          />
+          <span className="font-display text-xl font-extrabold tracking-tight text-royal-700">
+            StudyHive
+          </span>
+        </Link>
 
-        {/* Desktop Navigation */}
-        <div className="navbar-center hidden md:flex">
-          <ul className="menu menu-horizontal px-1 gap-1">
-            <li>
-              <NavLink
-                to="/"
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-2 ${isActive ? activeStyle : normalStyle}`
-                }
+        {/* Center: Clean Nav Links */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`text-sm font-medium transition-colors ${
+                  isActive
+                    ? "text-royal-600 font-semibold"
+                    : "text-ink-secondary hover:text-ink"
+                }`}
               >
-                Home
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/course"
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-2 ${isActive ? activeStyle : normalStyle}`
-                }
-              >
-                Courses
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/tutor"
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-2 ${isActive ? activeStyle : normalStyle}`
-                }
-              >
-                Tutor
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/support"
-                className={({ isActive }) =>
-                  `rounded-lg px-4 py-2 ${isActive ? activeStyle : normalStyle}`
-                }
-              >
-                Support
-              </NavLink>
-            </li>
-          </ul>
-        </div>
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-        {/* User Actions */}
-        <div className="navbar-end gap-2">
-          {/* Theme Toggle */}
-          <label className="swap swap-rotate btn btn-circle btn-ghost">
-            <input
-              type="checkbox"
-              onChange={toggleTheme}
-              checked={theme === "dark"}
-            />
-            <MdOutlineLightMode className="swap-on h-5 w-5 text-yellow-500" />
-            <MdDarkMode className="swap-off h-5 w-5 text-slate-700" />
-          </label>
-
-          {/* User Profile or Login */}
+        {/* Right: Auth / CTA */}
+        <div className="hidden md:flex items-center gap-3 shrink-0">
           {user ? (
-            <div className="dropdown dropdown-end">
-              <div
-                tabIndex={0}
-                role="button"
-                className="btn btn-ghost btn-circle avatar online"
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                className="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white border border-line hover:border-royal-500/40 shadow-soft transition-colors"
               >
-                <div className="md:w-10 w-8 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                  <img
-                    src={
-                      user?.photoURL ||
-                      "https://daisyui.com/images/stock/photo-1534528741775-53994a69daeb.jpg"
-                    }
-                    alt={user?.displayName || "User"}
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              </div>
-              <ul
-                tabIndex={0}
-                className="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 dark:bg-base-300 rounded-box w-52 mt-2 border border-base-200 dark:border-base-700"
-              >
-                <li className="p-2 text-sm font-medium border-b border-base-200 dark:border-base-700">
-                  <div className="flex flex-col">
-                    <span className="font-bold">
+                <img
+                  src={
+                    user?.photoURL ||
+                    "https://api.dicebear.com/7.x/initials/svg?seed=" +
+                      encodeURIComponent(user?.displayName || "User")
+                  }
+                  alt={user?.displayName || "User"}
+                  referrerPolicy="no-referrer"
+                  className="w-7 h-7 rounded-full object-cover"
+                />
+                <span className="text-sm font-semibold text-ink max-w-[120px] truncate">
+                  {user?.displayName || "Account"}
+                </span>
+                <ChevronDown className="w-4 h-4 text-ink-muted" />
+              </button>
+
+              {profileOpen && (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-line shadow-card p-2">
+                  <div className="px-3 py-2.5 border-b border-line/70">
+                    <p className="text-sm font-bold text-ink truncate">
                       {user?.displayName || "User"}
-                    </span>
-                    <span className="text-xs opacity-70 truncate">
+                    </p>
+                    <p className="text-xs text-ink-muted truncate">
                       {user?.email}
-                    </span>
+                    </p>
                   </div>
-                </li>
-                <li>
-                  {isLoading ? (
-                    <div className="flex justify-center items-center h-40">
-                      <div className="loading loading-spinner loading-lg text-blue-500"></div>
-                    </div>
-                  ) : (
-                    <NavLink
-                      to={
-                        role === "admin"
-                          ? "/dashboard/adminDashboard"
-                          : role === "tutor"
-                          ? "/dashboard/tutorDashboard"
-                          : "/dashboard/studentDashboard"
-                      }
-                      className="flex gap-2 mt-1"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                        className="w-5 h-5"
+                  <div className="pt-1.5 space-y-0.5">
+                    {!isLoading && (
+                      <Link
+                        href={dashboardHref}
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:text-royal-700 hover:bg-royal-50 transition-colors"
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"
-                        />
-                      </svg>
-                      Dashboard
-                    </NavLink>
-                  )}
-                </li>
-                <li>
-                  <button
-                    onClick={handleLogOut}
-                    className="flex gap-2 text-error hover:bg-error/10"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.5}
-                      stroke="currentColor"
-                      className="w-5 h-5"
+                        <LayoutDashboard className="w-4 h-4 text-royal-600" />
+                        Dashboard
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleLogOut}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"
-                      />
-                    </svg>
-                    Logout
-                  </button>
-                </li>
-              </ul>
+                      <LogOut className="w-4 h-4" />
+                      Log out
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
-            <Link to="/login" className="btn btn-primary btn-sm md:btn-md">
-              <span>Log in</span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-5 h-5"
+            <>
+              <Link
+                href="/login"
+                className="px-4 py-2 text-sm font-semibold text-ink-secondary hover:text-ink transition-colors"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"
-                />
-              </svg>
-            </Link>
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold transition-colors shadow-soft"
+              >
+                Start Free Trial
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </>
           )}
+        </div>
 
-          {/* Mobile Menu */}
-          <div className="dropdown dropdown-end md:hidden">
-            <div
-              tabIndex={0}
-              role="button"
-              className="btn btn-ghost btn-circle"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h7"
-                />
-              </svg>
-            </div>
-            <ul
-              tabIndex={0}
-              className="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 dark:bg-base-300 rounded-box w-52 mt-2 border border-base-200 dark:border-base-700"
-            >
-              <li>
-                <NavLink to="/" className="rounded-lg">
-                  Home
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/course" className="rounded-lg">
-                  Courses
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/tutor" className="rounded-lg">
-                  Tutor
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/support" className="rounded-lg">
-                  Support
-                </NavLink>
-              </li>
-              {user && (
-                <li>
-                  {isLoading ? (
-                    <div className="flex justify-center items-center h-40">
-                      <div className="loading loading-spinner loading-lg text-blue-500"></div>
-                    </div>
-                  ) : (
-                    <NavLink
-                      to={
-                        role === "admin"
-                          ? "/dashboard/adminDashboard"
-                          : role === "tutor"
-                          ? "/dashboard/tutorDashboard"
-                          : "/dashboard/studentDashboard"
-                      }
-                      className="rounded-lg"
-                    >
-                      Dashboard
-                    </NavLink>
-                  )}
-                </li>
-              )}
-              {user ? (
-                <li>
-                  <button
-                    onClick={handleLogOut}
-                    className="text-error hover:bg-error/10 rounded-lg"
-                  >
-                    Logout
-                  </button>
-                </li>
-              ) : (
-                <li>
+        {/* Mobile Toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label="Toggle menu"
+          className="md:hidden p-2 rounded-xl bg-white border border-line text-ink"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-line bg-white px-5 py-4 space-y-3">
+          <div className="space-y-1">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`block px-3.5 py-2.5 rounded-xl text-sm font-medium ${
+                    isActive
+                      ? "bg-royal-50 text-royal-700 font-semibold"
+                      : "text-ink-secondary hover:bg-cream"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="pt-3 border-t border-line flex flex-col gap-2">
+            {user ? (
+              <>
+                {!isLoading && (
                   <Link
-                    to="/login"
-                    className="bg-primary text-primary-content rounded-lg"
+                    href={dashboardHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-royal-50 text-royal-700 text-sm font-semibold"
                   >
-                    Log in
+                    <LayoutDashboard className="w-4 h-4" />
+                    Dashboard
                   </Link>
-                </li>
-              )}
-            </ul>
+                )}
+                <button
+                  type="button"
+                  onClick={handleLogOut}
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-red-200 text-red-600 text-sm font-semibold"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-center px-4 py-2.5 rounded-full border border-line text-sm font-semibold text-ink"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-center px-4 py-2.5 rounded-full bg-royal-600 text-white text-sm font-semibold"
+                >
+                  Start Free Trial
+                </Link>
+              </>
+            )}
           </div>
         </div>
-      </div>
-    </div>
+      )}
+    </header>
   );
 };
 

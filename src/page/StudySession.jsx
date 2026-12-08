@@ -1,173 +1,257 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  CalendarCheck,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
-const CalendarIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
-    <line x1="16" x2="16" y1="2" y2="6"></line>
-    <line x1="8" x2="8" y1="2" y2="6"></line>
-    <line x1="3" x2="21" y1="10" y2="10"></line>
-  </svg>
-);
-
-const ArrowRightIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M5 12h14"></path>
-    <path d="m12 5 7 7-7 7"></path>
-  </svg>
-);
+const tabs = [
+  { id: "all", label: "All Sessions" },
+  { id: "open", label: "Open Now" },
+  { id: "free", label: "Free Classes" },
+  { id: "paid", label: "Workshops" },
+];
 
 const StudySessionCards = () => {
-  const navigate = useNavigate();
-  const [hoveredCard, setHoveredCard] = useState(null);
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState("all");
 
-  const { data: sessions = [], isLoading } = useQuery({
+  const {
+    data: sessions = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["session"],
     queryFn: async () => {
-      const { data } = await axios.get(
-        "https://study-hive-server-three.vercel.app/tutors/limit"
-      );
-      return data;
+      const { data } = await axios.get("/api/tutors/limit");
+      return Array.isArray(data) ? data : [];
     },
+    retry: 1,
   });
 
-  const handleReadMore = (sessionId) => {
-    navigate(`/sessionDetail/${sessionId}`);
-  };
+  const approvedSessions = sessions.filter(
+    (session) => session.status === "Approved"
+  );
 
-  if (isLoading) {
-    return (
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6 w-11/12 mx-auto">
-        {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="bg-white rounded-lg overflow-hidden border-none shadow-lg"
-          >
-            <div className="w-full h-48 bg-gray-200 animate-pulse"></div>
-            <div className="p-4">
-              <div className="h-6 w-3/4 bg-gray-200 rounded animate-pulse mb-2"></div>
-              <div className="h-4 w-full bg-gray-200 rounded animate-pulse mb-2"></div>
-              <div className="h-4 w-2/3 bg-gray-200 rounded animate-pulse mb-4"></div>
-              <div className="h-10 w-full bg-gray-200 rounded animate-pulse"></div>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  const filteredSessions = approvedSessions.filter((session) => {
+    const now = new Date();
+    const start = new Date(session.registrationStartDate);
+    const end = new Date(session.registrationEndDate);
+    const isOngoing = now >= start && now <= end;
+    const fee = Number(session.registrationFee) || 0;
+
+    if (activeTab === "open") return isOngoing;
+    if (activeTab === "free") return fee === 0;
+    if (activeTab === "paid") return fee > 0;
+    return true;
+  });
 
   return (
-    <div className="mb-12">
-      <div className="mb-10">
-        <h2 className="text-3xl font-bold text-center">
-          Study <span className="text-blue-500">Sessions</span>
-        </h2>
-        <div className="w-24 h-1 bg-blue-500 mx-auto mt-2 rounded-full"></div>
-      </div>
-
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-6 w-11/12 mx-auto">
-        {sessions
-          .filter((session) => session.status === "Approved")
-          .map((session) => {
-            const currentDate = new Date();
-            const registrationStartDate = new Date(
-              session.registrationStartDate
-            );
-            const registrationEndDate = new Date(session.registrationEndDate);
-            const isRegistrationOngoing =
-              currentDate >= registrationStartDate &&
-              currentDate <= registrationEndDate;
-
-            // Format dates for display
-            const startDateFormatted = new Date(
-              session.registrationStartDate
-            ).toLocaleDateString();
-            const endDateFormatted = new Date(
-              session.registrationEndDate
-            ).toLocaleDateString();
-
-            return (
-              <div
-                key={session._id}
-                className={`group  rounded-lg overflow-hidden border transition-all duration-300  ${
-                  hoveredCard === session._id
-                    ? "shadow-xl transform -translate-y-1"
-                    : "shadow-md hover:shadow-lg"
-                }`}
-                onMouseEnter={() => setHoveredCard(session._id)}
-                onMouseLeave={() => setHoveredCard(null)}
+    <section className="relative bg-icebg pt-12 pb-16 sm:pt-16 sm:pb-24">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Centered Header */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-ink leading-tight">
+            Study Sessions,{" "}
+            <span className="text-royal-600 relative inline-block">
+              clearly organised
+              <svg
+                aria-hidden="true"
+                className="hidden sm:block absolute -top-2 -right-6 w-5 h-5 text-honey-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
               >
-                <div className="relative overflow-hidden h-52">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10"></div>
-                  <img
-                    src={session.sessionImage || "/placeholder.jpg"}
-                    alt={session.sessionTitle}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <span
-                    className={`absolute top-3 right-3 z-20 px-3 py-1 rounded-full text-xs font-medium text-white ${
-                      isRegistrationOngoing ? "bg-green-500" : "bg-red-500"
-                    }`}
-                  >
-                    {isRegistrationOngoing
-                      ? "Registration Open"
-                      : "Registration Closed"}
-                  </span>
+                <path d="M12 3v4M18 6l-2.5 2.5M21 12h-4" />
+              </svg>
+            </span>
+          </h2>
+          <p className="text-sm sm:text-base text-ink-secondary mt-3">
+            From foundational concepts to exam preparation — every session,
+            clearly structured.
+          </p>
+        </div>
+
+        {/* Clean Floating Pill Tabs (NO box-in-box wrapper!) */}
+        <div className="flex flex-wrap justify-center gap-2 mb-10">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${
+                  isActive
+                    ? "bg-royal-600 text-white shadow-soft"
+                    : "bg-white/85 text-ink-secondary hover:bg-white hover:text-ink shadow-sm"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Direct Floating Cards Grid — NO outer box container! */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="rounded-3xl bg-white shadow-soft overflow-hidden"
+              >
+                <div className="aspect-[16/10] bg-royal-100/40 animate-pulse" />
+                <div className="p-6 space-y-3">
+                  <div className="h-4 w-3/4 bg-royal-100/50 rounded-lg animate-pulse" />
+                  <div className="h-3 w-full bg-royal-100/35 rounded-lg animate-pulse" />
                 </div>
+              </div>
+            ))}
+          </div>
+        ) : isError || filteredSessions.length === 0 ? (
+          <div className="rounded-3xl bg-white shadow-soft py-12 px-6 text-center max-w-lg mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-royal-50 text-royal-600 flex items-center justify-center mx-auto mb-3">
+              <BookOpen className="w-6 h-6" />
+            </div>
+            <h3 className="font-display text-lg font-bold text-ink mb-1.5">
+              No sessions in this filter right now
+            </h3>
+            <p className="text-sm text-ink-secondary mb-6">
+              Explore the full course catalog to see all upcoming classes and
+              open registrations.
+            </p>
+            <Link
+              href="/course"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold transition-colors shadow-soft"
+            >
+              View all courses
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredSessions.map((session) => {
+              const now = new Date();
+              const start = new Date(session.registrationStartDate);
+              const end = new Date(session.registrationEndDate);
+              const isOngoing = now >= start && now <= end;
+              const startLabel = start.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              });
+              const endLabel = end.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              });
 
-                <div className="p-4">
-                  <h3 className="text-xl font-bold text-blue-700 overflow-hidden text-ellipsis whitespace-nowrap group-hover:text-blue-500 transition-colors">
-                    {session.sessionTitle}
-                  </h3>
-
-                  <p className=" text-gray-500   text-sm mt-2 line-clamp-2 h-10">
-                    {session.sessionDescription}
-                  </p>
-
-                  <div className="flex items-center text-xs text-gray-500 gap-1 mt-3">
-                    <CalendarIcon />
-                    <span>
-                      {startDateFormatted} - {endDateFormatted}
+              return (
+                <article
+                  key={session._id}
+                  onClick={() => router.push(`/sessionDetail/${session._id}`)}
+                  className="group cursor-pointer rounded-3xl bg-white shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-royal-50">
+                    <img
+                      src={session.sessionImage || "/studyHive.png"}
+                      alt={session.sessionTitle}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span
+                      className={`absolute top-3.5 left-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md ${
+                        isOngoing
+                          ? "bg-royal-600/95 text-white"
+                          : "bg-white/95 text-ink-secondary"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      {isOngoing ? "Open" : "Closed"}
                     </span>
                   </div>
 
-                  <button
-                    onClick={() => handleReadMore(session._id)}
-                    className="w-full mt-4 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-md flex items-center justify-center group-hover:shadow-md transition-all"
-                  >
-                    <span className="mr-1">Read More</span>
-                    <span className="transition-transform group-hover:translate-x-1">
-                      <ArrowRightIcon />
-                    </span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                  <div className="p-6 flex-1 flex flex-col">
+                    <div className="flex items-center gap-1.5 text-xs text-ink-muted mb-2">
+                      <Calendar className="w-3.5 h-3.5 text-royal-400" />
+                      <span>
+                        {startLabel} – {endLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg font-bold text-ink group-hover:text-royal-600 transition-colors line-clamp-1">
+                      {session.sessionTitle}
+                    </h3>
+
+                    <p className="text-sm text-ink-secondary mt-2 line-clamp-2 leading-relaxed flex-1">
+                      {session.sessionDescription}
+                    </p>
+
+                    <div className="mt-5 pt-4 border-t border-royal-50 flex items-center justify-between">
+                      <span className="font-display text-base font-bold text-ink">
+                        {Number(session.registrationFee) > 0
+                          ? `$${session.registrationFee}`
+                          : "Free"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-royal-600 group-hover:gap-1.5 transition-all">
+                        Read More
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Centered View All Button */}
+        <div className="mt-10 text-center">
+          <Link
+            href="/course"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-royal-50 text-royal-700 text-sm font-semibold shadow-soft transition-colors"
+          >
+            View all sessions
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {/* Soft Bottom Guidance Strip */}
+        <div className="mt-10 rounded-3xl bg-white shadow-soft px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-honey-100 text-honey-600 flex items-center justify-center shrink-0">
+              <CalendarCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-display text-base font-bold text-ink">
+                Not sure which session is right for you?
+              </p>
+              <p className="text-xs sm:text-sm text-ink-secondary">
+                Browse our full course directory or reach out to our team for
+                personalized recommendations.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-honey-400 hover:bg-honey-500 text-ink text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-soft"
+          >
+            <Sparkles className="w-4 h-4" />
+            Get Free Guidance
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

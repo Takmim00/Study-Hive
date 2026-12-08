@@ -3,13 +3,13 @@
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useRouter } from "next/navigation";
 import useAuth from "../hook/useAuth"
 import { Calendar, Clock, DollarSign, User, ArrowRight } from "lucide-react"
 
 const Courses = () => {
   const { user } = useAuth()
-  const navigate = useNavigate()
+  const router = useRouter()
   const [search, setSearch] = useState("")
   const [sortBy, setSortBy] = useState("")
   const [order, setOrder] = useState("asc")
@@ -18,14 +18,14 @@ const Courses = () => {
     queryKey: ["tutors", search, sortBy, order],
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/tutor?search=${search}&sortBy=${sortBy}&order=${order}`,
+        `/api/tutor?search=${search}&sortBy=${sortBy}&order=${order}`,
       )
       return data
     },
   })
 
   const handleReadMore = (sessionId) => {
-    navigate(`/sessionDetail/${sessionId}`)
+    router.push(`/sessionDetail/${sessionId}`)
   }
 
   // Format date to be more readable

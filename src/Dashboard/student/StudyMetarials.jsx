@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import useAuth from "../../hook/useAuth";
 import ViewMetarialsModal from "../../modal/ViewMetarialsModal";
 
@@ -18,7 +19,7 @@ const StudyMetarials = () => {
     enabled: !loading && !!user?.email,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/viewBooked?email=${user?.email}`
+        `/api/viewBooked?email=${user?.email}`
       );
       return data;
     },
@@ -29,7 +30,7 @@ const StudyMetarials = () => {
     enabled: !loading && !!selectedSession,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/metarials/session/${selectedSession}`
+        `/api/metarials/session/${selectedSession}`
       );
       return data || [];
     },
@@ -72,10 +73,7 @@ const StudyMetarials = () => {
 
   return (
     <div className=" pb-12">
-      <Helmet>
-        <title>Study Materials | Study Hive</title>
-      </Helmet>
-
+      
       {/* Header */}
       <div className="bg-white shadow-sm py-6 px-4 mb-6">
         <div className="max-w-7xl mx-auto">

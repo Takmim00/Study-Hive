@@ -1,106 +1,199 @@
-import { FaFacebook, FaInstagram, FaWhatsapp } from "react-icons/fa6";
+"use client";
+
+import { ArrowUp, Mail, MapPin } from "lucide-react";
+import Link from "next/link";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa6";
 import logo from "../../assets/studyHive.png";
+
 const Footer = () => {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <div>
-      <footer className=" bg-blue-50  text-gray-700">
-        <div className="w-11/12 mx-auto px-4 py-8 grid grid-cols-1  md:grid-cols-3 justify-around ">
-          <div className="text-gray-800">
-            <div className="flex items-center gap-2">
-              <p className="text-2xl font-semibold text-gray-800">StudyHive</p>
-              <img src={logo} alt="Tutor Sheba" className="w-12 mb-4" />
-            </div>
-            <p className="text-sm">
-              StudyHive.com is a platform where parents, students, and tutors
-              can easily connect with each other. We provide qualified
-              Home/Online tutors to help your child with studies and perform
-              better in exams. We are a group of 2,50,000+ Tutors and 30,000+
-              satisfied parents/students in various cities for different
-              academic and professional subjects.
+    <footer className="bg-navy text-royal-100/80 relative overflow-hidden">
+      {/* Subtle top hairline shimmer */}
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-royal-400/35 to-transparent" />
+
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-5">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center p-1.5">
+                <img
+                  src={logo?.src || "/studyHive.png"}
+                  alt="StudyHive"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="font-display text-xl font-bold tracking-tight text-white">
+                StudyHive
+              </span>
+            </Link>
+
+            <p className="text-sm text-royal-100/70 leading-relaxed max-w-sm">
+              A collaborative tutoring and study session platform where learning
+              adapts to every student—combining live mentorship, shared
+              materials, and personal notes.
             </p>
-            <div className="flex space-x-4 mt-4">
-              <a href="#" className="text-blue-500 text-2xl">
-                <FaFacebook />
-              </a>
-              <a href="#" className="text-green-500 text-2xl">
-                <FaWhatsapp />
-              </a>
-              <a href="#" className="text-red-500 text-2xl">
-                <FaInstagram />
-              </a>
+
+            <div className="space-y-2 text-xs text-royal-100/75">
+              <p className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-honey-400 shrink-0" />
+                support@studyhive.com
+              </p>
+              <p className="flex items-center gap-2.5">
+                <MapPin className="w-4 h-4 text-honey-400 shrink-0" />
+                Online · Global Learning Community
+              </p>
+            </div>
+
+            {/* Clean Social Icons */}
+            <div className="flex items-center gap-2.5 pt-1">
+              {[
+                { icon: FaFacebookF, label: "Facebook" },
+                { icon: FaInstagram, label: "Instagram" },
+                { icon: FaLinkedinIn, label: "LinkedIn" },
+                { icon: FaYoutube, label: "YouTube" },
+              ].map(({ icon: Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-honey-400 text-white hover:text-ink flex items-center justify-center transition-colors"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </a>
+              ))}
             </div>
           </div>
 
-          <div>
-            <h5 className="text-center font-semibold mb-4">Resources</h5>
-            <ul className="space-y-2 text-sm text-center">
+          {/* Platform */}
+          <div className="md:col-span-2 space-y-3.5">
+            <h4 className="font-display text-sm font-bold text-white tracking-wide">
+              Platform
+            </h4>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <p href="#" className="hover:text-blue-600 text-gray-700">
-                  About us
-                </p>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600 text-gray-700">
-                  Our Team
-                </p>
+                <Link
+                  href="/course"
+                  className="hover:text-white transition-colors"
+                >
+                  Courses
+                </Link>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600 text-gray-700">
-                  Products
-                </p>
+                <Link
+                  href="/tutor"
+                  className="hover:text-white transition-colors"
+                >
+                  Tutors
+                </Link>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600 text-gray-700">
-                  Contact
-                </p>
+                <Link
+                  href="/support"
+                  className="hover:text-white transition-colors"
+                >
+                  Support
+                </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h5 className="text-center font-semibold mb-4">More</h5>
-            <ul className="space-y-2 text-sm text-center">
+          {/* Explore */}
+          <div className="md:col-span-2 space-y-3.5">
+            <h4 className="font-display text-sm font-bold text-white tracking-wide">
+              Explore
+            </h4>
+            <ul className="space-y-2.5 text-sm">
               <li>
-                <p href="#" className="hover:text-blue-600">
-                  Privacy
-                </p>
+                <a
+                  href="#why-studyhive"
+                  className="hover:text-white transition-colors"
+                >
+                  Why StudyHive
+                </a>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600">
-                  Help
-                </p>
+                <a
+                  href="#how-it-works"
+                  className="hover:text-white transition-colors"
+                >
+                  How It Works
+                </a>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600">
-                  Terms
-                </p>
-              </li>
-              <li>
-                <p href="#" className="hover:text-blue-600">
+                <a href="#faq" className="hover:text-white transition-colors">
                   FAQ
-                </p>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account */}
+          <div className="md:col-span-3 space-y-3.5">
+            <h4 className="font-display text-sm font-bold text-white tracking-wide">
+              Get Started
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link
+                  href="/register"
+                  className="hover:text-white transition-colors"
+                >
+                  Join as a Student
+                </Link>
               </li>
               <li>
-                <p href="#" className="hover:text-blue-600">
-                  Pay Now
-                </p>
+                <Link
+                  href="/register"
+                  className="hover:text-white transition-colors"
+                >
+                  Become a Tutor
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/login"
+                  className="hover:text-white transition-colors"
+                >
+                  Log in to Dashboard
+                </Link>
               </li>
             </ul>
           </div>
         </div>
-        <div className="border-t mt-8 py-4 text-center text-sm text-gray-500">
-          <p>Copyright © 2022. Study Hive all rights reserved</p>
-          <div className="mt-2">
-            <p href="#" className="mr-4 hover:text-blue-600">
+
+        {/* Bottom Copyright & Back to Top */}
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-royal-100/60">
+          <p>© {new Date().getFullYear()} StudyHive. All rights reserved.</p>
+
+          <div className="flex items-center gap-6">
+            <Link href="/support" className="hover:text-white transition-colors">
               Privacy Policy
-            </p>
-            <p href="#" className="hover:text-blue-600">
-              Security
-            </p>
+            </Link>
+            <Link href="/support" className="hover:text-white transition-colors">
+              Terms & Conditions
+            </Link>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 text-royal-100/80 hover:text-honey-400 font-medium transition-colors"
+            >
+              Back to top
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
   );
 };
 

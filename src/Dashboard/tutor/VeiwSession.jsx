@@ -1,7 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
 import { useState } from "react"
-import { Helmet } from "react-helmet-async"
 import { toast, ToastContainer } from "react-toastify"
 import useAuth from "../../hook/useAuth"
 
@@ -20,14 +21,14 @@ const ViewSession = () => {
     queryKey: ["tutor", user?.email],
     enabled: !loading && !!user?.email,
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/veiwSession/${user?.email}`)
+      const { data } = await axios.get(`/api/veiwSession/${user?.email}`)
       return data
     },
   })
 
   const handleRequestApproval = async (sessionId) => {
     try {
-      const { data } = await axios.put(`https://study-hive-server-three.vercel.app/tutors/${sessionId}`, {
+      const { data } = await axios.put(`/api/tutors/${sessionId}`, {
         status: "Pending",
       })
       if (data.modifiedCount > 0) {
@@ -87,10 +88,7 @@ const ViewSession = () => {
 
   return (
     <div className=" py-8 px-4">
-      <Helmet>
-        <title>Dashboard | My Study Sessions</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="max-w-7xl mx-auto">
         {/* Header */}

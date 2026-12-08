@@ -6,7 +6,7 @@ import { toast, ToastContainer } from "react-toastify"
 import useAxiosPublic from "../hook/useAxiosPublic"
 import useAxiosSecure from "../hook/useAxiosSecure"
 
-const image_hosting_key = import.meta.env.VITE_IMAGE_API
+const image_hosting_key = process.env.NEXT_PUBLIC_IMAGE_API
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`
 
 const UpdateMetarialModal = ({ isOpen, onClose, onSubmit, tutor }) => {
@@ -165,7 +165,7 @@ const UpdateMetarialModal = ({ isOpen, onClose, onSubmit, tutor }) => {
 
       // Send data to server
       const res = await axiosSecure.put(
-        `https://study-hive-server-three.vercel.app/VeiwMetarils/${tutor._id}`,
+        `/api/VeiwMetarils/${tutor._id}`,
         materialData
       )
 

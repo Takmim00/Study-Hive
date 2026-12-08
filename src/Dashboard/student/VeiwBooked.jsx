@@ -1,13 +1,14 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import useAuth from "../../hook/useAuth";
 
 const ViewBooked = () => {
   const { user, loading } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [displaySessions, setDisplaySessions] = useState([]);
@@ -17,7 +18,7 @@ const ViewBooked = () => {
     enabled: !loading && !!user?.email,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/viewBooked?email=${user?.email}`
+        `/api/viewBooked?email=${user?.email}`
       );
       return data;
     },
@@ -54,7 +55,7 @@ const ViewBooked = () => {
   }, [sessions, searchTerm, activeFilter]);
 
   const handleReadMore = (id) => {
-    navigate(`viewBookedDetails/${id}`);
+    router.push(`/dashboard/viewBooked/viewBookedDetails/${id}`);
   };
 
   // Get counts for statistics
@@ -93,10 +94,7 @@ const ViewBooked = () => {
 
   return (
     <div className="pb-12">
-      <Helmet>
-        <title>Dashboard | Booked Sessions</title>
-      </Helmet>
-
+      
       {/* Header Section */}
       <div className="my-8 px-4">
         <h2 className="text-3xl font-bold mb-4 text-center">

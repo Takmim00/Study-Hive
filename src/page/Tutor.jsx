@@ -1,3 +1,5 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 
@@ -6,7 +8,7 @@ const Tutor = () => {
     queryKey: ["user"],
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/users`
+        `/api/users`
       );
       return data;
     },

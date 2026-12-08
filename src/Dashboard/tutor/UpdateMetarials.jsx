@@ -1,19 +1,20 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query"
 import axios from "axios"
-import { Helmet } from "react-helmet-async"
-import { useNavigate, useParams } from "react-router-dom"
+import { useRouter, useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify"
 import { useState } from "react"
 import useAxiosPublic from "../../hook/useAxiosPublic"
 import useAxiosSecure from "../../hook/useAxiosSecure"
 
-const image_hosting_key = import.meta.env.VITE_IMAGE_API
+const image_hosting_key = process.env.NEXT_PUBLIC_IMAGE_API
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`
 
 const UpdateMetarials = () => {
   const { id } = useParams()
   const axiosPublic = useAxiosPublic()
-  const navigate = useNavigate()
+  const router = useRouter()
   const axiosSecure = useAxiosSecure()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [previewImage, setPreviewImage] = useState(null)
@@ -22,7 +23,7 @@ const UpdateMetarials = () => {
     queryKey: ["totor", id],
     enabled: !!id,
     queryFn: async () => {
-      const { data } = await axios.get(`https://study-hive-server-three.vercel.app/veiwMetarial/tutors/${id}`)
+      const { data } = await axios.get(`/api/veiwMetarial/tutors/${id}`)
       if (data?.sessionImage) {
         setPreviewImage(data.sessionImage)
       }
@@ -90,14 +91,14 @@ const UpdateMetarials = () => {
 
     try {
       const res = await axiosSecure.put(
-        `https://study-hive-server-three.vercel.app/updateMetarials/${id}`,
+        `/api/updateMetarials/${id}`,
         updatedTutorData,
       )
 
       if (res.data.modifiedCount > 0) {
         toast.success("Session updated successfully!")
         setTimeout(() => {
-          navigate("/dashboard/viewMaterials")
+          router.push("/dashboard/viewMaterials")
         }, 1500)
       } else {
         toast.info("No changes made or update failed")
@@ -122,10 +123,7 @@ const UpdateMetarials = () => {
 
   return (
     <div className=" py-8 px-4">
-      <Helmet>
-        <title>Dashboard | Update Study Session</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="max-w-4xl mx-auto">
         {/* Header */}
@@ -524,7 +522,7 @@ const UpdateMetarials = () => {
               <div className="mt-4 flex justify-center">
                 <button
                   type="button"
-                  onClick={() => navigate("/dashboard/viewMaterials")}
+                  onClick={() => router.push("/dashboard/viewMaterials")}
                   className="text-gray-600 hover:text-gray-800 text-sm font-medium"
                 >
                   Cancel and return to materials

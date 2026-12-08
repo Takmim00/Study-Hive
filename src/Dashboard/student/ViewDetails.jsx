@@ -1,15 +1,16 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { useNavigate, useParams } from "react-router-dom";
+import { useRouter, useParams } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import useAuth from "../../hook/useAuth";
 
 const ViewDetails = () => {
   const { user } = useAuth();
   const { id } = useParams();
-  const navigate = useNavigate();
+  const router = useRouter();
   const [rating, setRating] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hoverRating, setHoverRating] = useState(0);
@@ -19,7 +20,7 @@ const ViewDetails = () => {
     enabled: !!id,
     queryFn: async () => {
       const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/booked/${id}`
+        `/api/booked/${id}`
       );
       return data;
     },
@@ -49,7 +50,7 @@ const ViewDetails = () => {
 
     try {
       const { data } = await axios.post(
-        "https://study-hive-server-three.vercel.app/reviews",
+        "/api/reviews",
         reviewPayload
       );
 
@@ -58,7 +59,7 @@ const ViewDetails = () => {
         setRating(0);
         toast.success("Review added successfully!");
         setTimeout(() => {
-          navigate("/dashboard/viewBooked");
+          router.push("/dashboard/viewBooked");
         }, 1500);
       } else {
         toast.error("Failed to add the review.");
@@ -103,10 +104,7 @@ const ViewDetails = () => {
 
   return (
     <div className=" pb-12">
-      <Helmet>
-        <title>Session Details | Study Hive</title>
-      </Helmet>
-      <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer position="top-right" autoClose={3000} />
       
       {/* Header */}
       <div className="bg-white shadow-sm py-6 px-4 mb-6">

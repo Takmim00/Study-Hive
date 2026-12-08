@@ -2,80 +2,143 @@
 
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { ArrowRight, BadgeCheck, Star, Users } from "lucide-react";
+import Link from "next/link";
 
 const AllTutor = () => {
-  const { data: users = [], isLoading } = useQuery({
+  const {
+    data: users = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["user"],
     queryFn: async () => {
-      const { data } = await axios.get(
-        `https://study-hive-server-three.vercel.app/users`
-      );
-      return data;
+      const { data } = await axios.get("/api/users");
+      return Array.isArray(data) ? data : [];
     },
+    retry: 1,
   });
 
   const tutors = users.filter((user) => user.role === "tutor").slice(0, 4);
 
   return (
-    <div className="w-11/12 mx-auto my-12">
-      <div className="mb-8 text-center">
-        <h2 className="text-2xl font-bold">
-          Our <span className="text-blue-500">Tutors</span>
-        </h2>
-        <div className="w-16 h-1 bg-blue-500 mx-auto mt-2"></div>
-      </div>
-
-      {isLoading ? (
-        <div className="flex justify-center items-center h-40">
-          <div className="loading loading-spinner loading-lg text-blue-500"></div>
+    <section className="bg-cream py-14 sm:py-20">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p className="font-script text-2xl sm:text-3xl text-honey-500">
+              Verified Mentors
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink">
+              Meet our dedicated tutors
+            </h2>
+            <p className="text-sm sm:text-base text-ink-secondary mt-1.5 max-w-lg">
+              Experienced subject specialists screened for clarity, patience,
+              and proven student outcomes.
+            </p>
+          </div>
+          <Link
+            href="/tutor"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-royal-600 hover:bg-royal-700 text-white text-sm font-semibold transition-colors shrink-0 self-start sm:self-auto shadow-soft"
+          >
+            View All Tutors
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {tutors.map((tutor) => (
-            <div
-              key={tutor._id}
-              className="border rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="rounded-3xl bg-white shadow-soft overflow-hidden"
+              >
+                <div className="aspect-[4/3.6] bg-royal-50 animate-pulse" />
+                <div className="p-5 space-y-2.5">
+                  <div className="h-4 w-2/3 bg-royal-50 rounded animate-pulse" />
+                  <div className="h-3 w-1/2 bg-royal-50 rounded animate-pulse" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : isError || tutors.length === 0 ? (
+          <div className="rounded-3xl bg-white shadow-soft p-10 text-center max-w-xl mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-royal-50 text-royal-600 flex items-center justify-center mx-auto mb-3">
+              <Users className="w-6 h-6" />
+            </div>
+            <h3 className="font-display text-lg font-bold text-ink mb-1">
+              Explore our tutor directory
+            </h3>
+            <p className="text-sm text-ink-secondary mb-5">
+              Connect with qualified educators across math, science, languages,
+              and computer science.
+            </p>
+            <Link
+              href="/tutor"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-royal-50 hover:bg-royal-100/60 text-royal-700 text-sm font-semibold transition-colors"
             >
-              <div className="p-6 text-center">
-                <div className="relative w-24 h-24 mx-auto mb-4">
-                  <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-blue-100">
-                    <img
-                      src={
-                        tutor.photo || "/placeholder.svg?height=100&width=100"
-                      }
-                      alt={tutor.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.target.src = "/placeholder.svg?height=100&width=100";
-                      }}
-                    />
-                  </div>
+              Browse Tutors
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {tutors.map((tutor) => (
+              <Link
+                href="/tutor"
+                key={tutor._id}
+                className="group rounded-3xl bg-white shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+              >
+                {/* Clean Editorial Portrait Top */}
+                <div className="relative aspect-[4/3.5] bg-icebg overflow-hidden">
+                  <img
+                    src={
+                      tutor.photo ||
+                      "https://api.dicebear.com/7.x/initials/svg?seed=" +
+                        encodeURIComponent(tutor.name || "Tutor")
+                    }
+                    alt={tutor.name || "Tutor"}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy/40 to-transparent" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[11px] font-semibold text-royal-700 shadow-sm">
+                    <BadgeCheck className="w-3.5 h-3.5 text-royal-600" />
+                    Verified
+                  </span>
                 </div>
 
-                <h3 className="text-xl font-semibold  mb-1">
-                  {tutor.name || "Tutor Name"}
-                </h3>
+                {/* Card Body */}
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-honey-100 text-honey-600 text-[11px] font-semibold mb-2">
+                      {tutor.education || "Subject Specialist"}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-ink group-hover:text-royal-600 transition-colors truncate">
+                      {tutor.name || "Verified Tutor"}
+                    </h3>
+                    <p className="text-xs text-ink-muted mt-1 truncate">
+                      {tutor.email}
+                    </p>
+                  </div>
 
-                <p className="text-blue-500 text-sm font-medium mb-3">
-                  {tutor.education || "Education Expert"}
-                </p>
-
-                <p className="text-gray-500 text-sm mb-4 truncate">
-                  {tutor.email}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-8 text-center">
-        <Link to='/tutor' className="btn px-6 py-2 border border-blue-500 text-blue-500 hover:bg-blue-50 rounded-md transition-colors text-sm font-medium">
-          View All Tutors
-        </Link>
+                  <div className="mt-4 pt-3.5 border-t border-line/70 flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                      <Star className="w-3.5 h-3.5 text-honey-400 fill-current" />
+                      4.9
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-royal-600 group-hover:gap-1.5 transition-all">
+                      Sessions
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };
 

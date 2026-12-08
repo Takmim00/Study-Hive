@@ -1,3 +1,5 @@
+"use client";
+
 /* eslint-disable react/prop-types */
 import {
   Dialog,
@@ -11,7 +13,7 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Fragment } from "react";
 import CheckoutForm from "../page/payment/CheckoutForm";
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY);
 
 const PurchaseModal = ({ closeModal, isOpen, session, handlePayment }) => {
   if (!session) {
