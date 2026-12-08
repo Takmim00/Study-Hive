@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import RiveOwlMascot from "../components/RiveOwlMascot";
 
 const subjectOptions = [
   "Mathematics",
@@ -292,12 +293,11 @@ const Achievement = () => {
             </div>
           </form>
 
-          {/* Pop-Out StudyHive Owl Mascot Perched on Bottom-Right Corner of Card */}
-          <div className="hidden md:block absolute -bottom-10 -right-12 lg:-right-16 w-44 lg:w-48 pointer-events-none select-none z-20">
-            <img
-              src="/images/owl-mascot.png"
-              alt="StudyHive owl mascot ready to help you get started"
-              className="w-full h-auto object-contain drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)] animate-float-slow"
+          {/* Pop-Out Rive-Style StudyHive Owl Mascot Perched on Bottom-Right Corner of Card */}
+          <div className="hidden md:block absolute -bottom-10 -right-12 lg:-right-16 w-44 lg:w-48 select-none z-20">
+            <RiveOwlMascot
+              variant="hero"
+              className="w-full h-auto drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)]"
             />
           </div>
         </div>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import RiveOwlMascot from "../components/RiveOwlMascot";
 
 const supportItems = [
   {
@@ -276,11 +277,12 @@ const Support = () => {
         {/* Bottom Friendly Mascot Strip */}
         <div className="relative rounded-[32px] bg-icebg border border-[#DCE8FA] px-7 sm:px-10 py-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <img
-              src="/images/owl-mascot.png"
-              alt="StudyHive Owl Mascot"
-              className="hidden sm:block w-20 h-auto object-contain animate-float-slow select-none"
-            />
+            <div className="hidden sm:block shrink-0">
+              <RiveOwlMascot
+                variant="support"
+                className="w-24 h-auto drop-shadow-md"
+              />
+            </div>
             <div>
               <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0C173B]">
                 Still have questions?

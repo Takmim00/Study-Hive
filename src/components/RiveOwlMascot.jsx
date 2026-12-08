@@ -11,9 +11,10 @@ import useAuth from "../hook/useAuth";
  * - Natural periodic blinking, breathing torso, swinging graduation tassel, and click reactions
  */
 const RiveOwlMascot = ({
-  variant = "hero", // "hero" | "teacher"
+  variant = "hero", // "hero" | "teacher" | "support" | "auth"
   lookDirection = null, // "left" | "right" | null (overrides eye gaze when hovering nearby cards/notes)
   excited = false, // triggers cheerful wing-flap + sparkle when user hovers section CTA
+  coverEyes = false, // lifts both wings over eyes for password privacy!
   className = "w-[120px] h-auto",
 }) => {
   const { user } = useAuth();
@@ -107,14 +108,20 @@ const RiveOwlMascot = ({
       }}
     >
       {/* Dynamic Section-Aware Speech Pill */}
-      {(showTip || excited || lookDirection) && (
+      {(showTip || excited || lookDirection || coverEyes) && (
         <div className="animate-bubble-pop pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap z-30 rounded-full bg-[#FDFBF9] border border-[#EAE2D8] shadow-[0_12px_28px_-8px_rgba(12,23,59,0.28)] px-3.5 py-1.5 text-[11.5px] font-extrabold text-[#0C173B]">
-          {lookDirection === "left"
+          {coverEyes
+            ? "Not peeking! 🙈"
+            : lookDirection === "left"
             ? "Students love live clarity! ✨"
             : lookDirection === "right"
             ? "Materials & notes synced! 📚"
             : excited
             ? "Let's go! Pick a session 🚀"
+            : variant === "support"
+            ? "Need help? We're right here! 💬"
+            : variant === "auth"
+            ? "Welcome to StudyHive! 🔐"
             : tips[tipIndex]}
         </div>
       )}
@@ -178,22 +185,23 @@ const RiveOwlMascot = ({
           <ellipse cx="77" cy="117" rx="7.5" ry="4.5" fill="#EA7B00" />
         </g>
 
-        {/* Left Wing — raises to point left when hovering left sticky note, or cheers on click/CTA hover */}
+        {/* Left Wing — raises over left eye when coverEyes=true, points left, or cheers */}
         <g
           className={
-            lookDirection === "left" || excited || isHopping
+            coverEyes || lookDirection === "left" || excited || isHopping
               ? ""
               : "animate-owl-wing-left"
           }
           style={{
             transformOrigin: "36px 80px",
             transition: "transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
-            transform:
-              lookDirection === "left"
-                ? "rotate(46deg) translate(-3px, -8px)"
-                : excited || isHopping
-                ? "rotate(38deg) translate(-2px, -6px)"
-                : undefined,
+            transform: coverEyes
+              ? "translate(16px, -18px) rotate(-52deg)"
+              : lookDirection === "left"
+              ? "rotate(46deg) translate(-3px, -8px)"
+              : excited || isHopping
+              ? "rotate(38deg) translate(-2px, -6px)"
+              : undefined,
           }}
         >
           <ellipse
@@ -206,10 +214,10 @@ const RiveOwlMascot = ({
           />
         </g>
 
-        {/* Right Wing — Waves in Hero mode, or holds Chalk Pointer Stick in Teacher mode! */}
+        {/* Right Wing — covers right eye when coverEyes=true, waves in Hero, or holds Chalk Pointer Stick in Teacher mode */}
         <g
           className={
-            lookDirection === "right" || excited || isHopping
+            coverEyes || lookDirection === "right" || excited || isHopping
               ? ""
               : isTeacher
               ? "animate-owl-teach-point"
@@ -218,12 +226,13 @@ const RiveOwlMascot = ({
           style={{
             transformOrigin: "92px 76px",
             transition: "transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
-            transform:
-              lookDirection === "right"
-                ? "rotate(-34deg) translate(4px, -6px)"
-                : excited || isHopping
-                ? "rotate(-28deg) translate(2px, -8px)"
-                : undefined,
+            transform: coverEyes
+              ? "translate(-16px, -14px) rotate(54deg)"
+              : lookDirection === "right"
+              ? "rotate(-34deg) translate(4px, -6px)"
+              : excited || isHopping
+              ? "rotate(-28deg) translate(2px, -8px)"
+              : undefined,
           }}
         >
           <ellipse
@@ -274,7 +283,7 @@ const RiveOwlMascot = ({
           <circle cx="77" cy="66" r="8.5" fill="#FFFFFF" />
 
           {/* Live Cursor-Tracking Blinking Pupils */}
-          <g className="animate-owl-blink">
+          <g className={coverEyes ? "opacity-25" : "animate-owl-blink"}>
             <g
               style={{
                 transition: "transform 0.12s ease-out",

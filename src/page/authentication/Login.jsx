@@ -15,6 +15,7 @@ import { useContext, useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { FaGoogle } from "react-icons/fa6";
 import { toast } from "react-toastify";
+import RiveOwlMascot from "../../components/RiveOwlMascot";
 import { AuthContext } from "../../provider/AuthProvider";
 
 const Login = () => {
@@ -22,6 +23,7 @@ const Login = () => {
     useContext(AuthContext);
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [emailInput, setEmailInput] = useState("");
 
@@ -161,12 +163,12 @@ const Login = () => {
               </p>
             </div>
 
-            {/* Gently Floating Owl Mascot */}
+            {/* Rive-Style Rigged Owl Mascot (covers eyes when typing password!) */}
             <div className="relative z-10 my-8 flex justify-center">
-              <img
-                src="/images/owl-mascot.png"
-                alt="StudyHive Owl Mascot"
-                className="w-40 sm:w-44 h-auto object-contain animate-float-slow drop-shadow-[0_18px_24px_rgba(2,14,54,0.45)] select-none"
+              <RiveOwlMascot
+                variant="auth"
+                coverEyes={passwordFocused}
+                className="w-40 sm:w-44 h-auto drop-shadow-[0_18px_24px_rgba(2,14,54,0.45)]"
               />
             </div>
 
@@ -247,6 +249,8 @@ const Login = () => {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     name="password"
+                    onFocus={() => setPasswordFocused(true)}
+                    onBlur={() => setPasswordFocused(false)}
                     placeholder="Enter your password"
                     className="w-full h-12 pl-11 pr-12 rounded-xl bg-[#F4F0E9]/70 border border-[#DFD8CC] text-sm text-[#0C173B] placeholder:text-[#8C96AA] focus:outline-none focus:ring-2 focus:ring-royal-600 focus:bg-white transition-all"
                     required

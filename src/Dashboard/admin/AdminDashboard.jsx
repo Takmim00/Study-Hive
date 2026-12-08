@@ -17,6 +17,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import RiveOwlMascot from "../../components/RiveOwlMascot";
 import useAuth from "../../hook/useAuth";
 import useAxiosSecure from "../../hook/useAxiosSecure";
 
@@ -76,11 +77,12 @@ const AdminDashboard = () => {
               StudyHive community thriving.
             </p>
           </div>
-          <img
-            src="/images/owl-mascot.png"
-            alt="StudyHive Owl"
-            className="hidden sm:block w-24 h-auto object-contain animate-float-slow shrink-0"
-          />
+          <div className="hidden sm:block shrink-0">
+            <RiveOwlMascot
+              variant="hero"
+              className="w-24 h-auto drop-shadow-[0_12px_18px_rgba(2,14,54,0.45)]"
+            />
+          </div>
         </div>
       </div>
 

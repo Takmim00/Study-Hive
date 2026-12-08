@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import RiveOwlMascot from "../components/RiveOwlMascot";
 
 const tabs = [
   { id: "all", label: "All Sessions", sub: "Full catalog", icon: Layers },
@@ -415,21 +416,22 @@ const StudySessionCards = () => {
               </svg>
             </div>
 
-            {/* Right Pop-Out StudyHive Owl Mascot Holding Mini Chalkboard Sign */}
-            <div className="hidden lg:flex flex-col items-center absolute -top-12 -bottom-6 right-5 w-44 pointer-events-none select-none">
+            {/* Right Pop-Out Rive-Style StudyHive Owl Mascot Holding Mini Chalkboard Sign */}
+            <div className="hidden lg:flex flex-col items-center absolute -top-12 -bottom-6 right-5 w-44 select-none">
               {/* Soft ground oval shadow under mascot */}
               <div
                 aria-hidden="true"
-                className="absolute bottom-1 w-36 h-6 rounded-full bg-[#EFE5D8]/80 blur-[2px]"
+                className="absolute bottom-1 w-36 h-6 rounded-full bg-[#EFE5D8]/80 blur-[2px] pointer-events-none"
               />
-              {/* StudyHive Owl Mascot */}
-              <img
-                src="/images/owl-mascot.png"
-                alt="StudyHive owl mascot holding a chalkboard sign"
-                className="relative z-10 w-44 h-auto object-contain drop-shadow-[0_10px_18px_rgba(12,23,59,0.16)]"
-              />
+              {/* Rive-Style Rigged Owl Mascot */}
+              <div className="relative z-10">
+                <RiveOwlMascot
+                  variant="teacher"
+                  className="w-40 h-auto drop-shadow-[0_10px_18px_rgba(12,23,59,0.16)]"
+                />
+              </div>
               {/* Mini Wooden-Framed Chalkboard Sign held in front of belly */}
-              <div className="relative z-20 -mt-[78px] w-[124px] rounded-[7px] bg-gradient-to-b from-[#D68C3B] to-[#A65E1B] p-[3.5px] shadow-[0_8px_16px_rgba(12,23,59,0.22)]">
+              <div className="relative z-20 -mt-[56px] w-[124px] rounded-[7px] bg-gradient-to-b from-[#D68C3B] to-[#A65E1B] p-[3.5px] shadow-[0_8px_16px_rgba(12,23,59,0.22)] pointer-events-none">
                 <div className="rounded-[4px] bg-[#1C2430] px-2 py-2.5 text-center">
                   <p className="font-script text-[16px] font-semibold text-white leading-[1.15]">
                     Every student is different
