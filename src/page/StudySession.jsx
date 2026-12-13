@@ -30,6 +30,7 @@ const tabs = [
 const StudySessionCards = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("all");
+  const [guidanceHovered, setGuidanceHovered] = useState(false);
 
   const {
     data: sessions = [],
@@ -327,9 +328,9 @@ const StudySessionCards = () => {
           </Link>
         </div>
 
-        {/* Dribbble-Style Bottom Guidance Strip with Pop-Out StudyHive Owl Mascot */}
-        <div className="relative mt-16 sm:mt-20 max-w-6xl mx-auto">
-          <div className="relative rounded-[32px] bg-[#FDFBF9] border border-[#E5EEFA] shadow-[0_20px_50px_-16px_rgba(12,23,59,0.11)] px-6 sm:px-10 py-7 sm:py-8 flex flex-col lg:flex-row items-center justify-between gap-6 lg:pr-56">
+        {/* Bottom Guidance Strip with Full-Visibility Explorer Owl Mascot */}
+        <div className="relative mt-20 sm:mt-24 max-w-6xl mx-auto">
+          <div className="relative rounded-[32px] bg-[#FDFBF9] border border-[#E5EEFA] shadow-[0_20px_50px_-16px_rgba(12,23,59,0.11)] px-6 sm:px-10 py-7 sm:py-8 flex flex-col lg:flex-row items-center justify-between gap-6 lg:pr-52 overflow-visible">
             {/* Left: Colorful Calendar + Clock Icon & Copy */}
             <div className="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-5">
               {/* Custom Dribbble-Style Calendar + Clock Illustration */}
@@ -396,6 +397,8 @@ const StudySessionCards = () => {
             <div className="flex items-center gap-4 shrink-0">
               <Link
                 href="/support"
+                onMouseEnter={() => setGuidanceHovered(true)}
+                onMouseLeave={() => setGuidanceHovered(false)}
                 className="inline-flex items-center gap-2.5 px-7 sm:px-8 py-4 rounded-full bg-[#F79806] hover:bg-[#E08700] text-white text-[15px] font-bold transition-all shadow-[0_12px_26px_-8px_rgba(247,152,6,0.55)]"
               >
                 Get Free Guidance
@@ -416,28 +419,14 @@ const StudySessionCards = () => {
               </svg>
             </div>
 
-            {/* Right Pop-Out Rive-Style StudyHive Owl Mascot Holding Mini Chalkboard Sign */}
-            <div className="hidden lg:flex flex-col items-center absolute -top-12 -bottom-6 right-5 w-44 select-none">
-              {/* Soft ground oval shadow under mascot */}
-              <div
-                aria-hidden="true"
-                className="absolute bottom-1 w-36 h-6 rounded-full bg-[#EFE5D8]/80 blur-[2px] pointer-events-none"
+            {/* Right Full-Visibility Explorer Owl Mascot holding Study Pass ticket */}
+            <div className="flex flex-col items-center lg:absolute lg:bottom-2 lg:right-6 pt-8 lg:pt-0 w-40 select-none z-20">
+              <RiveOwlMascot
+                variant="explorer"
+                excited={guidanceHovered}
+                showIdleBubble
+                className="w-36 sm:w-40 h-auto drop-shadow-[0_12px_20px_rgba(12,23,59,0.18)]"
               />
-              {/* Rive-Style Rigged Owl Mascot */}
-              <div className="relative z-10">
-                <RiveOwlMascot
-                  variant="teacher"
-                  className="w-40 h-auto drop-shadow-[0_10px_18px_rgba(12,23,59,0.16)]"
-                />
-              </div>
-              {/* Mini Wooden-Framed Chalkboard Sign held in front of belly */}
-              <div className="relative z-20 -mt-[56px] w-[124px] rounded-[7px] bg-gradient-to-b from-[#D68C3B] to-[#A65E1B] p-[3.5px] shadow-[0_8px_16px_rgba(12,23,59,0.22)] pointer-events-none">
-                <div className="rounded-[4px] bg-[#1C2430] px-2 py-2.5 text-center">
-                  <p className="font-script text-[16px] font-semibold text-white leading-[1.15]">
-                    Every student is different
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </div>

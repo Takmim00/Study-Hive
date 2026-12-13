@@ -403,7 +403,7 @@ const Register = () => {
               </h3>
             </div>
 
-            <div className="relative z-10 my-6 flex justify-center">
+            <div className="relative z-10 mt-10 mb-6 pt-4 flex justify-center">
               <RiveOwlMascot
                 variant="auth"
                 coverEyes={passwordFocused}

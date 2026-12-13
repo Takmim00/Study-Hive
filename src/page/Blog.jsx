@@ -431,11 +431,12 @@ const WhyChooseUsSection = () => {
             </div>
 
             {/* Rive-style Rigged Teacher Owl Mascot standing in front of chalkboard */}
-            <div className="relative z-10 -mt-[146px] sm:-mt-[158px]">
+            <div className="relative z-10 -mt-[134px] sm:-mt-[146px] pt-2">
               <RiveOwlMascot
                 variant="teacher"
                 lookDirection={hoveredNote}
                 excited={ctaHovered}
+                showIdleBubble
                 className="w-[158px] sm:w-[174px] h-auto drop-shadow-[0_16px_22px_rgba(2,14,54,0.48)]"
               />
             </div>

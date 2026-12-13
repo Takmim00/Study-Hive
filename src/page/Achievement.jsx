@@ -31,6 +31,7 @@ const Achievement = () => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [level, setLevel] = useState("");
+  const [ctaHovered, setCtaHovered] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -282,9 +283,11 @@ const Achievement = () => {
             </div>
 
             {/* Submit Button (leaving clean room for mascot on bottom-right on desktop) */}
-            <div className="pt-1 md:pr-28">
+            <div className="pt-1 md:pr-32">
               <button
                 type="submit"
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
                 className="w-full h-[54px] rounded-full bg-royal-600 hover:bg-royal-700 text-white text-[15.5px] font-bold transition-all inline-flex items-center justify-center gap-2.5 shadow-[0_14px_30px_-8px_rgba(2,44,224,0.5)]"
               >
                 <CalendarCheck className="w-5 h-5" />
@@ -293,11 +296,13 @@ const Achievement = () => {
             </div>
           </form>
 
-          {/* Pop-Out Rive-Style StudyHive Owl Mascot Perched on Bottom-Right Corner of Card */}
-          <div className="hidden md:block absolute -bottom-10 -right-12 lg:-right-16 w-44 lg:w-48 select-none z-20">
+          {/* Full-Visibility Celebration StudyHive Owl Mascot */}
+          <div className="mt-10 md:mt-0 flex justify-center md:block md:absolute md:-bottom-3 md:-right-4 lg:-right-8 w-full md:w-44 lg:w-48 select-none z-30">
             <RiveOwlMascot
-              variant="hero"
-              className="w-full h-auto drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)]"
+              variant="celebrate"
+              excited={ctaHovered}
+              showIdleBubble
+              className="w-40 md:w-full h-auto drop-shadow-[0_18px_28px_rgba(1,12,48,0.45)]"
             />
           </div>
         </div>

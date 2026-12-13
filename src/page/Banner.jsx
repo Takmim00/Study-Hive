@@ -219,11 +219,12 @@ const Banner = () => {
                 </div>
 
                 {/* Right Rive-style Rigged Owl Mascot popping over top-right edge */}
-                <div className="hidden sm:block relative shrink-0 -mt-14 -mb-3 -mr-2">
+                <div className="hidden sm:block relative shrink-0 -mt-10 -mb-2 -mr-1">
                   <RiveOwlMascot
                     variant="hero"
                     excited={ctaHovered}
-                    className="w-[114px] lg:w-[124px] h-auto drop-shadow-[0_14px_20px_rgba(12,23,59,0.2)]"
+                    showIdleBubble
+                    className="w-[116px] lg:w-[126px] h-auto drop-shadow-[0_14px_20px_rgba(12,23,59,0.2)]"
                   />
                 </div>
               </div>

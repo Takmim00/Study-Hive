@@ -325,6 +325,101 @@
   animation: zzzFloat 2.2s ease-in-out infinite;
 }
 
+@keyframes owlCurious {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-1px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(4deg);
+  }
+}
+
+@keyframes owlCheerBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes owlCheerWingLeft {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes owlCheerWingRight {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes owlTicketWave {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-20deg) translateY(-4px);
+  }
+}
+
+@keyframes confettiPop {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.9) rotate(0deg);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(-7px) scale(1.15) rotate(18deg);
+    opacity: 0.65;
+  }
+}
+
+.animate-owl-curious {
+  animation: owlCurious 3.6s ease-in-out infinite;
+}
+
+.animate-owl-cheer-bounce {
+  animation: owlCheerBounce 2.4s ease-in-out infinite;
+}
+
+.animate-owl-cheer-wing-left {
+  transform-origin: 36px 80px;
+  animation: owlCheerWingLeft 1.6s ease-in-out infinite;
+}
+
+.animate-owl-cheer-wing-right {
+  transform-origin: 92px 76px;
+  animation: owlCheerWingRight 1.6s ease-in-out infinite;
+}
+
+.animate-owl-ticket-wave {
+  transform-origin: 92px 76px;
+  animation: owlTicketWave 2.4s ease-in-out infinite;
+}
+
+.animate-confetti-pop {
+  animation: confettiPop 2.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-owl-wave,
@@ -335,7 +430,13 @@
   .animate-owl-wing-left,
   .animate-owl-teach-point,
   .animate-sparkle-float,
-  .animate-zzz-float {
+  .animate-zzz-float,
+  .animate-owl-curious,
+  .animate-owl-cheer-bounce,
+  .animate-owl-cheer-wing-left,
+  .animate-owl-cheer-wing-right,
+  .animate-owl-ticket-wave,
+  .animate-confetti-pop {
     animation: none !important;
   }
 }

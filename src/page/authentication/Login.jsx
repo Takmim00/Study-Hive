@@ -164,7 +164,7 @@ const Login = () => {
             </div>
 
             {/* Rive-Style Rigged Owl Mascot (covers eyes when typing password!) */}
-            <div className="relative z-10 my-8 flex justify-center">
+            <div className="relative z-10 mt-10 mb-6 pt-4 flex justify-center">
               <RiveOwlMascot
                 variant="auth"
                 coverEyes={passwordFocused}
