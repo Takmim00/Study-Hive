@@ -28,7 +28,17 @@ const Navbar = () => {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -54,7 +64,13 @@ const Navbar = () => {
       : "/dashboard/studentDashboard";
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FBF7F4]/75 backdrop-blur-lg border-b border-[#EAE2D8]/50 transition-colors">
+    <header
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        isScrolled || mobileOpen
+          ? "bg-[#FBF7F4]/80 backdrop-blur-lg border-b border-[#EAE2D8]/60 shadow-[0_6px_24px_-12px_rgba(12,23,59,0.1)]"
+          : "bg-[#FBF7F4] border-b border-transparent"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[60px] md:h-[76px] flex items-center justify-between gap-4 md:gap-6">
         {/* Left: Brand with Custom StudyHive Logo & Non-Blue Two-Tone Wordmark */}
         <Link
